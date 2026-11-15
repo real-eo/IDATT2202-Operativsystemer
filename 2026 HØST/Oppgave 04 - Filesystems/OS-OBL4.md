@@ -8,20 +8,12 @@ Performance is about how many I/Os a workload generates. The file system sits be
 
 Reliability is about surviving a crash at any instant. A power loss or a kernel panic can happen in the middle of an update. The file system must still come back to a consistent state. That drives journaling or copy-on-write, checksums, atomic metadata updates, write ordering, and fsck. Every one of those costs extra writes. The design therefore has to choose where on the performance and durability spectrum it wants to sit. ext4 exposes that choice directly through `data=ordered`, `data=writeback`, and `data=journal`.
 
-Space efficiency, scalability, security, and compatibility are secondary factors. They are still what separates a general-purpose file system from a special-purpose one.
+Space efficiency, scalability, security, and compatibility are secondary factors. They are what separates a general-purpose file system from a special-purpose one.
 
 ### 2. Examples of file metadata
 Metadata is everything about a file except its contents. In an inode-based file system such as ext4 it covers several groups of information.
 
-The first group is name and location. It holds the directory entry name, the inode number, and the block pointers or extents that map logical offsets to physical blocks.
-
-The second group is type and size. It holds the file type, which can be a regular file, a directory, a symlink, a device, a socket, or a FIFO. It also holds the logical size in bytes and the number of blocks actually allocated.
-
-The third group is ownership and access. It holds the owner UID, the group GID, the permission bits, the setuid, setgid, and sticky bits, ACLs, and extended attributes.
-
-The fourth group is timestamps. It holds `atime` for the last access, `mtime` for the last data modification, `ctime` for the last inode change, and on some file systems `crtime` for creation.
-
-The fifth group is link count and flags. It holds the number of directory entries that point at the inode, plus flags such as immutable and append-only, the inode generation number, and checksums. NTFS adds the MFT record number, the sequence number, and the alternate data streams.
+The first group is name and location. It holds the directory entry name, the inode number, and the block pointers or extents that map logical offsets to physical blocks. The second group is type and size. It holds the file type, which can be a regular file, a directory, a symlink, a device, a socket, or a FIFO. It also holds the logical size in bytes and the number of blocks actually allocated. The third group is ownership and access. It holds the owner UID, the group GID, the permission bits, the setuid, setgid, and sticky bits, ACLs, and extended attributes. The fourth group is timestamps. It holds `atime` for the last access, `mtime` for the last data modification, `ctime` for the last inode change, and on some file systems `crtime` for creation. The fifth group is link count and flags. It holds the number of directory entries that point at the inode, plus flags such as immutable and append-only, the inode generation number, and checksums. NTFS adds the MFT record number, the sequence number, and the alternate data streams.
 
 ## 2. Files and directories
 
