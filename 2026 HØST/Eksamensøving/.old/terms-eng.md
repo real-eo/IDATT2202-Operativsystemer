@@ -102,7 +102,7 @@
 
 **Hybrid kernel.** A monolithic kernel with some subsystems structured as separate servers or with message-passing internal interfaces. - *E.g.* Windows NT (kernel + executive + user-mode subsystems), macOS XNU (Mach + BSD), DragonFly BSD.
 
-**Layered OS.** Strict hierarchy where layer *n* may call only layer *n−1* (THE system, Dijkstra). - *Pro:* clean reasoning, easy to debug. - *Con:* every operation pays the cost of crossing every layer; hard to fit real dependencies.
+**Layered OS.** Strict hierarchy where layer *n* may call only layer *n-1* (THE system, Dijkstra). - *Pro:* clean reasoning, easy to debug. - *Con:* every operation pays the cost of crossing every layer; hard to fit real dependencies.
 
 **Modular kernel / LKM (Loadable Kernel Module).** A monolithic kernel whose components can be loaded and unloaded at runtime, still running in kernel mode. - *Pro:* extensibility without recompiling; *Con:* a module bug is still a kernel bug. - *E.g.* Linux `.ko` files, `insmod`/`modprobe`.
 
@@ -230,7 +230,7 @@ Transitions: ready→running (dispatch), running→ready (preemption), running�
 
 **Process group / session.** A process group is a set of processes that receive a signal together (job control); a session is a set of process groups tied to one controlling terminal.
 
-**fork().** Creates a child that is a copy of the parent: same address space (COW), same open file descriptions (shared offsets), same signal dispositions, same credentials. Returns 0 in the child, the child's PID in the parent, −1 on failure. - *Cost:* copies the page tables (not the pages) and duplicates the fd table.
+**fork().** Creates a child that is a copy of the parent: same address space (COW), same open file descriptions (shared offsets), same signal dispositions, same credentials. Returns 0 in the child, the child's PID in the parent, -1 on failure. - *Cost:* copies the page tables (not the pages) and duplicates the fd table.
 
 **vfork().** Creates a child that *shares* the parent's address space and suspends the parent until the child calls `exec` or `exit`. - *Why:* avoids copying page tables when the child will immediately `exec`. - *Danger:* the child must not modify memory or return from the function.
 
@@ -342,7 +342,7 @@ Transitions: ready→running (dispatch), running→ready (preemption), running�
 
 **Builtin.** A command implemented inside the shell process (`cd`, `export`, `exit`) because it must change the shell's own state. - *vs.* external command: a separate program started with fork+exec.
 
-**Pipeline.** `a | b | c`: the shell creates *n−1* pipes, forks *n* children, `dup2`s each child's stdin/stdout onto the right pipe ends, closes the unused ends, and `exec`s. The parent closes all pipe fds and waits.
+**Pipeline.** `a | b | c`: the shell creates *n-1* pipes, forks *n* children, `dup2`s each child's stdin/stdout onto the right pipe ends, closes the unused ends, and `exec`s. The parent closes all pipe fds and waits.
 
 **Redirection.** `>`, `>>`, `<`, `2>`, `&>` implemented with `open` + `dup2` in the child before `exec`.
 
@@ -616,7 +616,7 @@ $$S(N) = \frac{1}{(1-p) + \frac{p}{N}}, \qquad \lim_{N\to\infty} S = \frac{1}{1-
 
 **Turnaround time.** From arrival to completion. - *What batch users care about.
 
-**Waiting time.** Total time spent in the ready queue (turnaround − burst).
+**Waiting time.** Total time spent in the ready queue (turnaround - burst).
 
 **Throughput.** Jobs completed per unit time.
 
@@ -658,7 +658,7 @@ $$S(N) = \frac{1}{(1-p) + \frac{p}{N}}, \qquad \lim_{N\to\infty} S = \frac{1}{1-
 
 **CFS (Completely Fair Scheduler).** Linux's default since 2.6.23: maintains a red-black tree of runnable tasks keyed by **vruntime** (virtual runtime, accumulated runtime divided by weight); always runs the smallest vruntime; new tasks start at the current minimum vruntime. - *Effect:* proportional fairness with $O(\log n)$ pick. - *Replaced in 6.6 by* **EEVDF** (Earliest Eligible Virtual Deadline First).
 
-**nice value.** Linux user-space priority knob, −20 (highest) to +19 (lowest), mapping to a weight. - *Note:* `nice` is a *weight*, not a strict priority.
+**nice value.** Linux user-space priority knob, -20 (highest) to +19 (lowest), mapping to a weight. - *Note:* `nice` is a *weight*, not a strict priority.
 
 **Real-time scheduling classes.** `SCHED_FIFO` (run until it blocks or a higher-priority RT task arrives), `SCHED_RR` (RT with round robin), `SCHED_DEADLINE` (EDF with CBS bandwidth enforcement), `SCHED_OTHER` (CFS/EEVDF). - *Danger:* an RT task that spins starves everything else; the **RT throttling** mechanism reserves 5 % for non-RT.
 
@@ -666,7 +666,7 @@ $$S(N) = \frac{1}{(1-p) + \frac{p}{N}}, \qquad \lim_{N\to\infty} S = \frac{1}{1-
 
 **EDF (Earliest Deadline First).** Dynamic priority: always run the job with the nearest deadline. - *Guarantee:* optimal on one processor - schedulable iff $\sum C_i/T_i \le 1$. - *Con:* no guarantee under overload (domino effect), harder to implement, needs deadline tracking.
 
-**LLF (Least Laxity First).** Run the job with the least slack (deadline − remaining work − now). - *Optimal* but causes many preemptions.
+**LLF (Least Laxity First).** Run the job with the least slack (deadline - remaining work - now). - *Optimal* but causes many preemptions.
 
 **Hard / firm / soft real-time.** Hard: missing a deadline is a system failure (flight control). Firm: the result is worthless after the deadline but the system survives (video frame). Soft: quality degrades (audio glitch).
 

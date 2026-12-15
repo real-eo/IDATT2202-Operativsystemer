@@ -29,7 +29,7 @@ svg{display:block;margin:0 auto;max-width:none}
 .kv{opacity:0}.kv.up,.kv.dn{opacity:1}.kv.dim{opacity:0}
 .n{cursor:pointer}.n rect{fill:var(--bg2);stroke:var(--cc);stroke-width:2}
 .n text{fill:var(--fg);font:11.5px system-ui,sans-serif;text-anchor:middle}
-.n .gl{fill:var(--cc);font-size:12px;text-anchor:start}
+.n .gl{fill:var(--cc);font-size:11px;text-anchor:middle;opacity:.9}
 .n.hub rect{fill:var(--cc)}.n.hub text{fill:#fff;font-weight:700;font-size:13px}
 .n.hub.root rect{fill:var(--bg2);stroke:var(--fg);stroke-width:3}
 .n.hub.root text{fill:var(--fg)}
@@ -121,14 +121,14 @@ svg{display:block;margin:0 auto;max-width:none}
 <p><b>How the map is built:</b> each part is a horizontal band, and <b>the prerequisites always sit to the left</b> of whatever builds on them. You read a band left to right: first what you must know, then what you can build on it. The bands follow the course order from top to bottom. Dashed arcs across the bands are the real dependencies that do not follow the chapter order (for example that <i>fork</i> uses copy-on-write, and that a <i>page fault</i> requires a replacement policy).</p>
 <p>Click a node. The panel at the bottom shows <b>the prerequisites first</b>, then the description, and finally what the node opens up for. "Learning path" gives the whole chain in the correct order. <b>Strict progression</b> is off by default; turn it on if you want nodes locked until their prerequisites are ticked off.</p>
 <p>Switch between <b>Layered</b> (progression), <b>Network</b> (branching) and <b>Mind map</b> (radial) in the panel. In the radial view the centre is the course, each spoke is a part, and the rings run from the most basic node in that part outward. Legend: ● concept, ▶ mechanism, ◆ property, ★ application.</p>
-<p>The exercises and the solutions are in <a href="Exercises%20(OS).md">Exercises (OS).md</a> and <a href="Solutions%20(OS).md">Solutions (OS).md</a>. Every exercise carries the same node ID as here, so you can go straight from a node to the exercises about it.</p></header>
+<p>The exercises and the solutions are in <a href="Exercises.md">Exercises.md</a> and <a href="Solutions.md">Solutions.md</a>. Every exercise carries the same node ID as here, so you can go straight from a node to the exercises about it.</p></header>
 <div id="lg"></div>
-<div id="zb"><button data-z="out" title="Zoom out">−</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Fit to width">Fit</button><button data-z="reset" class="rs" title="Reset zoom">Reset</button></div>
+<div id="zb"><button data-z="out" title="Zoom out">-</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Fit to width">Fit</button><button data-z="reset" class="rs" title="Reset zoom">Reset</button></div>
 <label id="sb" title="Force order: a node can only be ticked off when all its prerequisites are ticked off"><input type="checkbox" id="sw"><span class="tk"></span>Strict progression</label>
 <div class="w"><svg id="g"></svg></div>
 <div id="p"><div id="pbar"><span class="vs"><button id="v1" class="on">Layered</button><button id="v2">Network</button><button id="v3">Mind map</button></span><span class="pm"><button id="pb">Practise concepts</button><button id="fb">Flashcards</button><button id="df">Definitions</button></span></div><div id="pi"></div></div>
 <div id="pr"><button id="px" title="Exit (Esc)">Exit</button><div id="pm"><div id="seg"></div><div id="tp"></div><div id="mid"><div id="qq"></div><div id="ta"><div id="tw"></div><div id="cr"></div></div><div id="cb"><button id="bk" title="Back (Shift+Tab)" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M21 5l-8 7 8 7zM13 5l-8 7 8 7zM5 5H3v14h2z"/></svg></button><button id="sf" class="on" title="Shuffle on/off" aria-pressed="true">Shuffle</button><button id="hd" title="Hide the text until you press Enter" aria-pressed="false">Hide</button><button id="sk" title="Skip (Tab)" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h2v14h-2z"/></svg></button></div></div></div><textarea id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
-<div id="fc"><button id="fx" title="Exit (Esc)">Exit</button><div id="fm"><div id="fseg"></div><div id="ftp"></div><div id="fmid"><div id="fqq"></div><div id="fgrid"></div><div id="fctl"><span>Grid</span><button id="fdn">−</button><b id="fn"></b><button id="fup">+</button><span>Extra chances</span><button data-x="0">0</button><button data-x="1">1</button><button data-x="2">2</button><span id="fs"></span></div></div></div></div>
+<div id="fc"><button id="fx" title="Exit (Esc)">Exit</button><div id="fm"><div id="fseg"></div><div id="ftp"></div><div id="fmid"><div id="fqq"></div><div id="fgrid"></div><div id="fctl"><span>Grid</span><button id="fdn">-</button><b id="fn"></b><button id="fup">+</button><span>Extra chances</span><button data-x="0">0</button><button data-x="1">1</button><button data-x="2">2</button><span id="fs"></span></div></div></div></div>
 <div id="dp"><button id="dx" title="Exit (Esc)">Exit</button><div id="dm"><div id="dseg"></div><div id="dtl"><input id="dsr" type="search" placeholder="Search definitions"><span id="dct"></span></div><div id="dls"></div></div></div>
 <div id="lp"><button id="lx" title="Exit (Esc)">Exit</button><div id="lm"><div id="lbody"></div></div></div>
 <script>
@@ -573,9 +573,9 @@ const fa=id=>ANC[id]||new Set();
 const des=(id,s=new Set)=>{N[id].ch.forEach(p=>{if(!s.has(p)){s.add(p);des(p,s)}});return s};
 const num=(x,y)=>x.localeCompare(y,"en",{numeric:true});
 const WRAP=(s,m)=>{const o=[];let c="";s.split(/\s+/).forEach(w=>{if(!w)return;if(((c?c+" ":"")+w).length>m&&c){o.push(c);c=w}else c=c?c+" "+w:w});if(c)o.push(c);return o};
-L.forEach(n=>{n.ls=WRAP(n.nm,18).slice(0,3);n.w=Math.min(186,Math.max(96,Math.max(...n.ls.map(s=>s.length))*6.6+24));n.hh=n.ls.length*12+16});
+L.forEach(n=>{n.ls=WRAP(n.nm,17).slice(0,3);n.w=Math.min(190,Math.max(104,Math.max(...n.ls.map(s=>s.length))*6.6+34));n.hh=n.ls.length*12+16});
 /* compact labels for the radial view: shorter wrap, so the ring stays readable */
-L.forEach(n=>{n.rls=WRAP(n.nm,13).slice(0,3);n.rw=Math.max(...n.rls.map(s=>s.length))*6.2+18;n.rh=n.rls.length*11+14});
+L.forEach(n=>{n.rls=WRAP(n.nm,12).slice(0,3);n.rw=Math.max(...n.rls.map(s=>s.length))*6.2+30;n.rh=n.rls.length*11+14});
 
 const g=document.getElementById("g"),P=document.getElementById("p"),PI=document.getElementById("pi"),wr=document.querySelector(".w"),lp=document.getElementById("lp");
 let sel=null,done=new Set,strict=false,view="lag",tf={D:1,M:1,T:1,A:1},VW=1000,VH=1000,z=1,z0=1;
@@ -752,11 +752,11 @@ function render(){
   L.forEach(n=>{
     const ls=n.ls;
     if(view=="lag"){
-      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="${-n.w/2}" y="${-n.hh/2}" width="${n.w}" height="${n.hh}" rx="9"/>${ls.map((s,i)=>`<text y="${(i-(ls.length-1)/2)*12+4}">${s}</text>`).join("")}<text class="gl" x="${n.w/2-6}" y="${n.hh/2-4}">${TG[n.ty]}</text></g>`;
+      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="${-n.w/2}" y="${-n.hh/2}" width="${n.w}" height="${n.hh}" rx="9"/><text class="gl" x="${-n.w/2+11}" y="4">${TG[n.ty]}</text>${ls.map((s,i)=>`<text x="11" y="${(i-(ls.length-1)/2)*12+4}">${s}</text>`).join("")}</g>`;
     }else if(view=="nett"){
-      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="-88" y="-23" width="176" height="46" rx="9"/>${ls.map((s,i)=>`<text y="${(i-(ls.length-1)/2)*12+4}">${s}</text>`).join("")}<text class="gl" x="82" y="19">${TG[n.ty]}</text></g>`;
+      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="-88" y="-23" width="176" height="46" rx="9"/><text class="gl" x="-77" y="4">${TG[n.ty]}</text>${ls.map((s,i)=>`<text x="11" y="${(i-(ls.length-1)/2)*12+4}">${s}</text>`).join("")}</g>`;
     }else{
-      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="${-n.rw/2}" y="${-n.rh/2}" width="${n.rw}" height="${n.rh}" rx="8"/>${n.rls.map((s,i)=>`<text y="${(i-(n.rls.length-1)/2)*11+4}" style="font-size:10.5px">${s}</text>`).join("")}</g>`;
+      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="${-n.rw/2}" y="${-n.rh/2}" width="${n.rw}" height="${n.rh}" rx="8"/><text class="gl" x="${-n.rw/2+9}" y="4" style="font-size:9.5px">${TG[n.ty]}</text>${n.rls.map((s,i)=>`<text x="9" y="${(i-(n.rls.length-1)/2)*11+4}" style="font-size:10.5px">${s}</text>`).join("")}</g>`;
     }
   });
   if(view=="rad"){

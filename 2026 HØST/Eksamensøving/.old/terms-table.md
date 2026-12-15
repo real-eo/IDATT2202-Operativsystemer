@@ -59,7 +59,7 @@
 | Monolithic kernel | All OS services in one binary in one kernel address space | vs. microkernel: no isolation inside | Linux, BSD, MS-DOS |
 | Microkernel | Only address spaces, threads, IPC and scheduling in kernel mode; the rest as user servers | vs. monolithic: tiny TCB, IPC overhead | seL4, QNX, MINIX 3 |
 | Hybrid kernel | Monolithic kernel with some subsystems structured as servers or message-passing | vs. microkernel: still mostly in kernel mode | Windows NT, macOS XNU |
-| Layered OS | Strict hierarchy where layer *n* calls only layer *n−1* | vs. monolithic: clean but slow | THE system (Dijkstra) |
+| Layered OS | Strict hierarchy where layer *n* calls only layer *n-1* | vs. monolithic: clean but slow | THE system (Dijkstra) |
 | Modular kernel / LKM | Monolithic kernel whose components load and unload at runtime, still in kernel mode | vs. user-space driver: a module bug is fatal | Linux `.ko`, `modprobe` |
 | Exokernel | Kernel only multiplexes raw hardware securely; libraries implement abstractions | vs. microkernel: even less in the kernel | MIT Exokernel, Nemesis |
 | Unikernel | Single-address-space image with the app plus only the OS code it needs, on a hypervisor | vs. container: no shared kernel, but no isolation inside | MirageOS, IncludeOS |
@@ -213,7 +213,7 @@
 |---|---|---|---|
 | Shell | A user-space command interpreter | vs. kernel: not privileged | `bash` |
 | Builtin | A command implemented inside the shell process | vs. external command: needs fork+exec | `cd`, `export` |
-| Pipeline | `a \| b \| c`: n−1 pipes, n children, dup2 and exec | vs. redirection: files instead of pipes | `ps aux \| grep ssh` |
+| Pipeline | `a \| b \| c`: n-1 pipes, n children, dup2 and exec | vs. redirection: files instead of pipes | `ps aux \| grep ssh` |
 | Redirection | `>`, `>>`, `<`, `2>` via `open` + `dup2` in the child | vs. pipeline: file target | `cmd > out.txt` |
 | Job control | Foreground/background jobs via process groups and SIGTSTP/SIGCONT | vs. session: a group of jobs | `Ctrl-Z`, `fg`, `bg` |
 | Exit status | An 8-bit value; 0 conventionally means success | vs. errno: per-call, not per-process | `$?` |
@@ -383,7 +383,7 @@
 | Completion time | When it finishes | vs. turnaround: measured from arrival | Clock time |
 | Response time | Arrival → first CPU allocation | vs. turnaround: first run vs. completion | What interactive users feel |
 | Turnaround time | Arrival → completion | vs. response: total vs. first | What batch users care about |
-| Waiting time | Total time in the ready queue | Turnaround − burst | Sum of queue waits |
+| Waiting time | Total time in the ready queue | Turnaround - burst | Sum of queue waits |
 | Throughput | Jobs completed per unit time | vs. latency: aggregate vs. per-job | Jobs/second |
 | CPU utilisation | Fraction of time the CPU does useful work | vs. throughput: time-based vs. count-based | 95 % busy |
 | Fairness | Comparable jobs get comparable service | vs. predictability: repeatability | No starvation |
@@ -410,7 +410,7 @@
 | WFQ | Weighted fair queueing | vs. RR: arbitrary weights | Network and hypervisor scheduling |
 | CFS | Linux's red-black tree keyed by vruntime; always run the smallest | vs. MLFQ: no explicit queues | Linux 2.6.23-6.5 |
 | EEVDF | Earliest Eligible Virtual Deadline First; Linux's default since 6.6 | vs. CFS: adds latency targets | Modern Linux |
-| nice value | −20 (highest) to +19 (lowest) weight | vs. priority: a weight, not a strict order | `nice -n 10 cmd` |
+| nice value | -20 (highest) to +19 (lowest) weight | vs. priority: a weight, not a strict order | `nice -n 10 cmd` |
 | SCHED_FIFO | RT: run until it blocks or a higher RT task arrives | vs. SCHED_RR: no rotation | RT threads |
 | SCHED_RR | RT with round robin | vs. SCHED_FIFO: rotates among equals | RT threads |
 | SCHED_DEADLINE | EDF with CBS bandwidth enforcement | vs. SCHED_FIFO: deadline-driven | RT workloads |
@@ -725,8 +725,8 @@
 | RAID 0 | Striping, no redundancy | Capacity N, survives 0 | Scratch space |
 | RAID 1 | Mirroring | Capacity N/2, survives 1 per mirror | Boot volumes |
 | RAID 4 | Block striping with a dedicated parity disk | vs. RAID 5: parity disk is a bottleneck | Historical |
-| RAID 5 | Block striping with distributed parity | Capacity N−1, survives 1 | General purpose |
-| RAID 6 | Two independent parity blocks | Capacity N−2, survives 2 | Large arrays |
+| RAID 5 | Block striping with distributed parity | Capacity N-1, survives 1 | General purpose |
+| RAID 6 | Two independent parity blocks | Capacity N-2, survives 2 | Large arrays |
 | RAID 10 | Mirror then stripe | Capacity N/2, fast rebuild | Databases |
 | RAID 50 / 60 | Stripes of RAID 5 / 6 groups | vs. RAID 5/6: better rebuild times | Large arrays |
 | Degraded mode | Running with a failed device, reconstructing from parity | vs. normal: reduced performance and redundancy | After a failure |
@@ -979,9 +979,9 @@
 | Avg rotational latency | $\dfrac{60}{2 \cdot \text{RPM}}$ s $= \dfrac{30000}{\text{RPM}}$ ms | 4.17 ms at 7200 RPM |
 | Access time | seek + rotational + transfer | ~10 ms random 4 KiB |
 | Transfer time | bytes / transfer rate | Sequential |
-| Turnaround | completion − arrival | Per job |
-| Waiting | turnaround − burst | Per job |
-| Response | first run − arrival | Per job |
+| Turnaround | completion - arrival | Per job |
+| Waiting | turnaround - burst | Per job |
+| Response | first run - arrival | Per job |
 | RR switches | $\lceil \text{burst}/q \rceil$ | Per job |
 | Amdahl | $S = \dfrac{1}{(1-p) + p/N}$ | Fixed problem |
 | Gustafson | $S = (1-p) + pN$ | Fixed time |

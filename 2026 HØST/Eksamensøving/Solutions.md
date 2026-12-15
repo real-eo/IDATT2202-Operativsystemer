@@ -1316,7 +1316,7 @@
 
 **Answer**
 1. **Response:** time from the job being ready to its first CPU allocation. **Turnaround:** time from submission to completion. **Wait:** total time in the queue. **Throughput:** completed jobs per unit time. **Fairness:** how evenly CPU time is shared.
-2. Response = 2. Turnaround = 10. Wait = 10 − 8 = 2 (assuming the job needed 8 time units).
+2. Response = 2. Turnaround = 10. Wait = 10 - 8 = 2 (assuming the job needed 8 time units).
 3. Because they measure different things. Response is prioritised in interactive systems, turnaround in batch systems, throughput in servers. You cannot optimise all at once.
 
 **Marking criteria:** Marks for all five definitions. Full marks require saying that they conflict.
@@ -1514,7 +1514,7 @@
 
 **Answer**
 1. Base, length and rights per segment.
-2. Yes, because 150 − 90 = 60, which is less than the length 100.
+2. Yes, because 150 - 90 = 60, which is less than the length 100.
 3. Because the base alone does not say how large the segment is. Without the length an address could point into another segment.
 
 **Marking criteria:** Marks for the length being checked. Full marks require the justification.
@@ -1541,7 +1541,7 @@
 
 **Answer**
 1. VPN = address / page size, offset = address mod page size.
-2. 1000 / 256 = 3 (integer division), offset = 1000 − 3·256 = 1000 − 768 = **232**. So VPN 3, offset 232.
+2. 1000 / 256 = 3 (integer division), offset = 1000 - 3·256 = 1000 - 768 = **232**. So VPN 3, offset 232.
 3. Because the page and the frame have the same size, so the position inside the page is the same.
 
 **Marking criteria:** Marks for VPN 3 and offset 232. Full marks require showing the working.
@@ -1576,9 +1576,9 @@
 ### 8.13 Page table size (`m13`)
 
 **Answer**
-1. Offset = log₂(page size). VPN bits = virtual bits − offset bits. Number of pages = 2^VPN bits.
-2. 256-byte pages give 8 offset bits. 20 − 8 = 12 VPN bits. Number of pages = 2¹² = **4096**. Virtual address space = 2²⁰ = **1 MB**.
-3. 16 KB pages give 14 offset bits. 36 − 14 = 22 VPN bits. Two levels give 11 bits each → 2¹¹ = **2048 entries per table**.
+1. Offset = log₂(page size). VPN bits = virtual bits - offset bits. Number of pages = 2^VPN bits.
+2. 256-byte pages give 8 offset bits. 20 - 8 = 12 VPN bits. Number of pages = 2¹² = **4096**. Virtual address space = 2²⁰ = **1 MB**.
+3. 16 KB pages give 14 offset bits. 36 - 14 = 22 VPN bits. Two levels give 11 bits each → 2¹¹ = **2048 entries per table**.
 
 **Marking criteria:** Marks for 4096 and 1 MB. Full marks require computing the two-level case correctly. This is the same arithmetic as the 2025 exam, where the key is 4096, 8 bits, 1M, and 2048.
 
@@ -2048,7 +2048,7 @@
 
 **Answer**
 1. Number of blocks = 2^(bits in the table). Largest volume = number of blocks · block size.
-2. 32 − 4 = 28 bits. 2²⁸ blocks · 4096 bytes = 2²⁸ · 2¹² = 2⁴⁰ bytes = **1 TB**.
+2. 32 - 4 = 28 bits. 2²⁸ blocks · 4096 bytes = 2²⁸ · 2¹² = 2⁴⁰ bytes = **1 TB**.
 3. Because 4 of the 32 bits are reserved, so you have only 28 bits for block numbers. 2³² · 4096 would be 16 TB, but that is not available.
 
 **Marking criteria:** Marks for 1 TB. Full marks require showing that you subtracted the 4 reserved bits.
@@ -2368,7 +2368,7 @@ These are taken from past papers and are the questions that recur most often. Th
 
 **Answer**
 - Offset = log₂(256) = **8 bits**.
-- VPN = 20 − 8 = 12 bits → **4096 entries**.
+- VPN = 20 - 8 = 12 bits → **4096 entries**.
 - Virtual address space = 2²⁰ = **1 MB**.
 - Split the address: VPN = `0000 0000 1110` = 14, offset = `1010 1011` = 0xAB.
 - VPN 14 → PFN `0001 0110 0000`, present = 1.
@@ -2479,7 +2479,7 @@ int main(int argc, char *argv[]) {
 
 ### A.8 FAT volume (2023 exam, question 18)
 
-**Answer:** 32 − 4 = 28 bits → 2²⁸ blocks · 4096 bytes = 2⁴⁰ = **1 TB**.
+**Answer:** 32 - 4 = 28 bits → 2²⁸ blocks · 4096 bytes = 2⁴⁰ = **1 TB**.
 
 **Marking criteria:** Marks for 1 TB. Full marks require showing that you subtracted the 4 reserved bits.
 
