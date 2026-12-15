@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="no"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind map: IDATT2202 Operating Systems</title>
+<style>
+:root{--bg:#fff;--bg2:#fff;--fg:#111;--mut:#666;--ln:#9aa1a9;--lk:#6b7480;--hl:#d4691a;--ok:#62b939;--pn:#f1f1ef;--up:#1a6fd4;--dn:#d4691a;--er:#d33;
+--c0:#2a7ab0;--c1:#8e44ad;--c2:#1f9d7a;--c3:#b9770e;--c4:#c0392b;--c5:#5b6fd6;--c6:#0f8b8d;--c7:#a0522d;--c8:#7a4fbf;--c9:#2f7d32;--c10:#b03060;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--bg2:#1d1f25;--fg:#eee;--mut:#9a9a9a;--ln:#566;--lk:#8a94a0;--hl:#ff9a4d;--ok:#87ff4e;--pn:#202226;--up:#5aa2ff;--dn:#ff9a4d;--er:#ff6464;
+--c0:#5aaee6;--c1:#c58be0;--c2:#4fd1a8;--c3:#e8b04a;--c4:#ff7b6b;--c5:#8f9ff0;--c6:#4fd6d8;--c7:#e0a070;--c8:#b79bf0;--c9:#7fd07f;--c10:#f08fb8}}
+:root[data-theme="dark"]{--bg:#15161a;--bg2:#1d1f25;--fg:#eee;--mut:#9a9a9a;--ln:#566;--lk:#8a94a0;--hl:#ff9a4d;--ok:#87ff4e;--pn:#202226;--up:#5aa2ff;--dn:#ff9a4d;--er:#ff6464;
+--c0:#5aaee6;--c1:#c58be0;--c2:#4fd1a8;--c3:#e8b04a;--c4:#ff7b6b;--c5:#8f9ff0;--c6:#4fd6d8;--c7:#e0a070;--c8:#b79bf0;--c9:#7fd07f;--c10:#f08fb8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:52px 16px 4px;max-width:960px}
+h1{font:400 26px/1.1 Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.5px;margin:0 0 6px}
+p{margin:4px 0;color:var(--mut)}
+a{color:var(--up)}
+.w{overflow:auto;padding:0 8px}
+svg{display:block;margin:0 auto;max-width:none}
+.e{stroke:var(--ln);stroke-width:1;fill:none;opacity:.75}
+.e.xh{stroke-dasharray:4 4;opacity:.45}
+.e.kv{stroke:var(--lk);stroke-width:1.2;opacity:.4;stroke-dasharray:2 3}
+.e.up{stroke:var(--up);stroke-width:2.4;opacity:1;stroke-dasharray:none}
+.e.dn{stroke:var(--dn);stroke-width:2.4;opacity:1;stroke-dasharray:none}
+.e.dim{opacity:.05}
+.e.done{stroke:var(--ok);stroke-width:2}
+.e.spoke{stroke:var(--ln);stroke-width:2.2;opacity:.5;stroke-dasharray:none}
+.kv{opacity:0}.kv.up,.kv.dn{opacity:1}.kv.dim{opacity:0}
+.n{cursor:pointer}.n rect{fill:var(--bg2);stroke:var(--cc);stroke-width:2}
+.n text{fill:var(--fg);font:11.5px system-ui,sans-serif;text-anchor:middle}
+.n .gl{fill:var(--cc);font-size:12px;text-anchor:start}
+.n.hub rect{fill:var(--cc)}.n.hub text{fill:#fff;font-weight:700;font-size:13px}
+.n.hub.root rect{fill:var(--bg2);stroke:var(--fg);stroke-width:3}
+.n.hub.root text{fill:var(--fg)}
+.n.done rect{fill:var(--cc)}.n.done text{fill:#111}.n.done .gl{fill:#111}
+.n.nb rect{stroke:var(--hl);stroke-width:3.5}
+.n.me rect{stroke:var(--fg);stroke-width:4}
+.n.me.done rect{fill:color-mix(in srgb,var(--bg2) 45%,var(--ok))}
+.n.dim{opacity:.2}
+.bh{font:700 14px system-ui,sans-serif;text-anchor:start}
+#lg{padding:4px 16px 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;color:var(--mut)}
+#lg i{font-style:normal;cursor:pointer;user-select:none;opacity:.45}
+#lg i.on{opacity:1}
+#lg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+#p{position:sticky;bottom:0;background:var(--pn);border-top:1px solid var(--ln);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));font-size:13px}
+#p button{font:inherit;background:none;border:1px solid var(--ln);border-radius:12px;padding:1px 8px;margin:2px 3px 2px 0;color:var(--fg);cursor:pointer;text-align:left}
+#p .tt{font-weight:600;margin-bottom:3px}.r{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#p label{white-space:nowrap;cursor:pointer;font-weight:600}
+#p input{width:18px;height:18px;vertical-align:-4px;margin-right:4px;accent-color:var(--ok)}
+#zb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;display:flex;gap:4px;z-index:5}
+#zb button{font:600 14px system-ui,sans-serif;min-width:32px;height:32px;padding:0 10px;border:1px solid var(--ln);border-radius:16px;background:var(--pn);color:var(--fg);cursor:pointer}
+#zb button.rs{background:#d33;border-color:#d33;color:#fff}
+#sb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;z-index:5;display:flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 8px;border:1px solid var(--ln);border-radius:16px;background:var(--pn);color:var(--fg);font:600 13px system-ui,sans-serif;cursor:pointer;user-select:none}
+#sb.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#sb input{position:absolute;opacity:0;pointer-events:none}
+#sb .tk{width:28px;height:16px;border-radius:8px;background:var(--ln);position:relative;transition:background .15s}
+#sb .tk::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--bg);transition:left .15s}
+#sb.on .tk{background:var(--bg)}#sb.on .tk::after{left:14px;background:var(--fg)}
+#pbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#pbar .pm{display:flex;gap:6px;flex-wrap:wrap}
+.vs{display:inline-flex;border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.vs button{border:0!important;border-radius:0!important;margin:0!important;padding:3px 14px!important}
+.vs button.on{background:var(--fg)!important;color:var(--bg)!important}
+#pi{max-height:36vh;overflow:auto}
+.ty{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}
+.pk{color:var(--up);font-weight:600}
+.po{color:var(--dn);font-weight:600}
+#pr,#fc,#dp,#lp{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;background:var(--bg);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 52px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);--cc:var(--c0)}
+#pr.on,#fc.on,#dp.on,#lp.on{display:flex}
+#px,#fx,#dx,#lx{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;font:600 14px system-ui,sans-serif;height:32px;padding:0 12px;border:1px solid var(--ln);border-radius:16px;background:var(--pn);color:var(--fg);cursor:pointer}
+#pm,#fm,#dm,#lm{width:min(980px,100%);flex:1;display:flex;flex-direction:column}
+#seg,#fseg,#dseg{display:flex;border:2px solid var(--ln);border-radius:16px;overflow:hidden;background:#e9ecf1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #seg,:root:not([data-theme="light"]) #fseg,:root:not([data-theme="light"]) #dseg{background:#262a33}}
+:root[data-theme="dark"] #seg,:root[data-theme="dark"] #fseg,:root[data-theme="dark"] #dseg{background:#262a33}
+.sg{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 4px;min-height:44px;font:600 11.5px/1.25 system-ui,sans-serif;color:var(--cc);transition:background-color .25s,color .25s}
+.sg+.sg{border-left:1px solid var(--ln)}
+.sg.on{background:var(--cc);color:#fff}
+#tp,#ftp{width:82%;box-sizing:border-box;margin:10px auto 0;padding:9px 16px;border-radius:14px;background:var(--cc);color:#fff;font:600 13.5px/1.3 system-ui,sans-serif;text-align:center}
+#mid,#fmid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0}
+#qq,#fqq{text-align:center;color:var(--cc);font:600 18px/1.35 system-ui,sans-serif;margin-bottom:22px}
+#qq a,#fqq a{color:inherit;text-decoration:none}#qq a:hover,#fqq a:hover{text-decoration:underline}
+#ta{position:relative;font:22px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;user-select:none;-webkit-user-select:none;cursor:text;overflow-wrap:anywhere}
+#ta i{font-style:normal;color:var(--mut);opacity:.5}
+#ta i.c{color:var(--fg);opacity:1}
+#ta i.e,#ta i.x{color:var(--er);opacity:1}
+#ta .w.bd{text-decoration:underline;text-decoration-color:var(--er);text-decoration-thickness:2px;text-underline-offset:4px}
+#cr{position:absolute;width:2px;border-radius:1px;background:var(--cc);pointer-events:none;animation:bk 1.06s step-end infinite}
+#cr.off{display:none}
+@keyframes bk{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+#cb{align-self:center;margin-top:36px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#cb button{height:32px;min-width:44px;padding:0 14px;border:1px solid var(--ln);border-radius:16px;background:var(--pn);color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:center;font:600 13px system-ui,sans-serif}
+#cb button.on{background:var(--cc);border-color:var(--cc);color:#fff}
+#cb svg{width:18px;height:18px;fill:currentColor}
+#tw{transition:filter .2s}#ta.hide #tw{filter:blur(9px)}
+#ti{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+#fmid{justify-content:flex-start;padding:14px 0}#ftp{display:none}
+#fseg .sg{cursor:pointer;user-select:none}#fseg .sg:not(.sel){color:#555;background:color-mix(in srgb,#555 14%,transparent)}#fseg .sg.sel:not(.on){background:color-mix(in srgb,var(--cc) 14%,transparent)}
+#fqq{margin:38px 0 30px;font-size:20px}.fcd span{display:block;width:100%}#fqq,.fcd{transition:transform .2s,opacity .2s}#fqq.gone{opacity:0;transform:scale(.9)}
+#fgrid{display:grid;gap:6px;width:100%;height:max(320px,calc(100vh - 400px));margin:0 auto}
+.fcd{background:#fff;color:#000;border:1px solid var(--ln);border-radius:8px;padding:8px 11px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;line-height:1.2;overflow-wrap:anywhere}
+.fcd:hover{box-shadow:0 0 0 2px var(--cc)}.fcd.bad{background:#f6c8c8;opacity:.55;cursor:default;box-shadow:none}.fcd.fade{opacity:.3;cursor:default}.fcd.good{background:#dff5d2;box-shadow:0 0 0 4px var(--ok);opacity:1}.fcd.gone{transform:scale(.4);opacity:0}
+#fctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:14px;font:600 13px system-ui,sans-serif;color:var(--fg)}
+#fctl button{height:30px;min-width:34px;padding:0 12px;border:1px solid var(--ln);border-radius:15px;background:var(--pn);color:var(--fg);cursor:pointer;font:600 13px system-ui,sans-serif}#fctl button.on{background:var(--cc);border-color:var(--cc);color:#fff}
+#dseg .sg{cursor:pointer;user-select:none}#dseg .sg.sel{background:color-mix(in srgb,var(--cc) 14%,transparent)}#dseg .sg:not(.sel){color:#555;background:color-mix(in srgb,#555 14%,transparent)}
+#dtl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:26px 0 6px}
+#dtl input{height:32px;border:1px solid var(--ln);border-radius:16px;padding:0 14px;background:var(--pn);color:var(--fg);font:14px system-ui,sans-serif;min-width:240px}
+#dct{font:600 13px system-ui,sans-serif;color:var(--mut)}
+.dpt{margin:26px 0 0}.dpt h2{margin:0 0 12px;padding:10px 18px;border-radius:14px;background:var(--cc);color:#fff;font:700 15px/1.3 system-ui,sans-serif}
+.dsb{margin:0 0 20px;border-left:4px solid var(--cc);padding:1px 0 1px 14px}.dsb h3{margin:12px 0 10px;color:var(--cc);font:700 14.5px/1.3 system-ui,sans-serif}
+.di{padding:10px 14px;margin:0 0 8px;border:1px solid var(--ln);border-radius:10px;background:var(--pn)}.dq{color:var(--cc);font:600 15px/1.35 system-ui,sans-serif}.da{margin-top:4px;color:var(--fg);font:14.5px/1.55 system-ui,sans-serif}
+.dq a{color:inherit;text-decoration:none}.dq a:hover{text-decoration:underline}
+#lm{width:min(820px,100%)}
+#lbody{font-size:14.5px;line-height:1.6}
+#lbody ol{padding-left:26px;margin:10px 0}
+#lbody li{margin:5px 0}
+#lbody .st{font-weight:700;margin:18px 0 4px;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--mut)}
+#lbody .num{display:inline-block;min-width:26px;color:var(--mut);font-variant-numeric:tabular-nums}
+</style></head><body>
+<header><h1>Mind map: IDATT2202 Operating Systems</h1>
+<p><b>How the map is built:</b> each part is a horizontal band, and <b>the prerequisites always sit to the left</b> of whatever builds on them. You read a band left to right: first what you must know, then what you can build on it. The bands follow the course order from top to bottom. Dashed arcs across the bands are the real dependencies that do not follow the chapter order (for example that <i>fork</i> uses copy-on-write, and that a <i>page fault</i> requires a replacement policy).</p>
+<p>Click a node. The panel at the bottom shows <b>the prerequisites first</b>, then the description, and finally what the node opens up for. "Learning path" gives the whole chain in the correct order. <b>Strict progression</b> is off by default; turn it on if you want nodes locked until their prerequisites are ticked off.</p>
+<p>Switch between <b>Layered</b> (progression), <b>Network</b> (branching) and <b>Mind map</b> (radial) in the panel. In the radial view the centre is the course, each spoke is a part, and the rings run from the most basic node in that part outward. Legend: ● concept, ▶ mechanism, ◆ property, ★ application.</p>
+<p>The exercises and the solutions are in <a href="Exercises%20(OS).md">Exercises (OS).md</a> and <a href="Solutions%20(OS).md">Solutions (OS).md</a>. Every exercise carries the same node ID as here, so you can go straight from a node to the exercises about it.</p></header>
+<div id="lg"></div>
+<div id="zb"><button data-z="out" title="Zoom out">−</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Fit to width">Fit</button><button data-z="reset" class="rs" title="Reset zoom">Reset</button></div>
+<label id="sb" title="Force order: a node can only be ticked off when all its prerequisites are ticked off"><input type="checkbox" id="sw"><span class="tk"></span>Strict progression</label>
+<div class="w"><svg id="g"></svg></div>
+<div id="p"><div id="pbar"><span class="vs"><button id="v1" class="on">Layered</button><button id="v2">Network</button><button id="v3">Mind map</button></span><span class="pm"><button id="pb">Practise concepts</button><button id="fb">Flashcards</button><button id="df">Definitions</button></span></div><div id="pi"></div></div>
+<div id="pr"><button id="px" title="Exit (Esc)">Exit</button><div id="pm"><div id="seg"></div><div id="tp"></div><div id="mid"><div id="qq"></div><div id="ta"><div id="tw"></div><div id="cr"></div></div><div id="cb"><button id="bk" title="Back (Shift+Tab)" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M21 5l-8 7 8 7zM13 5l-8 7 8 7zM5 5H3v14h2z"/></svg></button><button id="sf" class="on" title="Shuffle on/off" aria-pressed="true">Shuffle</button><button id="hd" title="Hide the text until you press Enter" aria-pressed="false">Hide</button><button id="sk" title="Skip (Tab)" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM11 5l8 7-8 7zM19 5h2v14h-2z"/></svg></button></div></div></div><textarea id="ti" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+<div id="fc"><button id="fx" title="Exit (Esc)">Exit</button><div id="fm"><div id="fseg"></div><div id="ftp"></div><div id="fmid"><div id="fqq"></div><div id="fgrid"></div><div id="fctl"><span>Grid</span><button id="fdn">−</button><b id="fn"></b><button id="fup">+</button><span>Extra chances</span><button data-x="0">0</button><button data-x="1">1</button><button data-x="2">2</button><span id="fs"></span></div></div></div></div>
+<div id="dp"><button id="dx" title="Exit (Esc)">Exit</button><div id="dm"><div id="dseg"></div><div id="dtl"><input id="dsr" type="search" placeholder="Search definitions"><span id="dct"></span></div><div id="dls"></div></div></div>
+<div id="lp"><button id="lx" title="Exit (Esc)">Exit</button><div id="lm"><div id="lbody"></div></div></div>
+<script>
+const H=["Part 1 Foundations: what an operating system is","Part 2 The kernel abstraction: process and mode transfer","Part 3 The programming interface: system calls and C","Part 4 Threads and concurrency","Part 5 Synchronisation: locks, CVs and semaphores","Part 6 Multi-object, performance and deadlock","Part 7 Scheduling","Part 8 Address translation","Part 9 Caching and virtual memory","Part 10 Storage and file systems","Part 11 Security"];
+const HS=["1 Foundations","2 Kernel","3 API","4 Threads","5 Sync","6 Deadlock","7 Scheduling","8 Address","9 Cache & VM","10 Files","11 Security"];
+const HN=["Part 1 Foundations","Part 2 Kernel abstraction","Part 3 Programming interface","Part 4 Threads and concurrency","Part 5 Synchronisation","Part 6 Multi-object and deadlock","Part 7 Scheduling","Part 8 Address translation","Part 9 Caching and virtual memory","Part 10 Storage and file systems","Part 11 Security"];
+const S=`g1|What an operating system is|Software that abstracts the hardware, multiplexes resources and isolates programs from each other.|D|OS role|
+g2|Abstraction|The OS provides simpler models of the hardware: a file instead of sectors, a process instead of a CPU.|D|OS role|g1
+g3|Multiplexing|One physical resource is shared in time or space between many users.|D|OS role|g1
+g4|Isolation|A fault or malice in one program must not be able to affect other programs.|D|OS role|g1
+g5|Virtualisation|The illusion of resources that do not exist physically, or that exist in smaller numbers.|D|OS role|g2,g3
+g6|Policy and mechanism|Policy is what should be chosen, mechanism is how it is carried out. Separated for flexibility.|D|Design|g1
+g7|Reliability and availability|MTTF and MTTR. Availability is MTTF divided by MTTF plus MTTR.|T|Design|g1
+g8|OS structures|Monolithic, microkernel, hybrid and layered. What can live in user space should.|D|Design|g6
+g9|The kernel|The part of the OS that runs in privileged mode with full hardware access.|D|OS role|g1
+g10|Hardware concepts|CPU, core, cache, bus, I/O device and memory hierarchy.|D|Hardware|g1
+g11|ISA and privileged instructions|The contract between hardware and software. Some instructions require privileged mode.|D|Hardware|g10
+g12|Trusted Computing Base|All code and hardware that must be correct for the security of the system to hold.|D|Design|g8,g9
+k1|The process concept|A program in execution with its own address space, its own registers and its own resources.|D|Process|g2,g3,g4
+k2|Process control block|The kernel's data structure per process: PID, state, registers, address space and open files.|D|Process|k1
+k3|Process states|Running, ready and blocked. The transitions are controlled by the kernel.|D|Process|k2
+k4|The address space|Text, data, heap and stack. The heap grows up, the stack grows down.|D|Process|k1
+k5|Dual-mode operation|The CPU has at least two privilege levels: kernel in ring 0 and user in ring 3.|D|Mode|g11,g4
+k6|Privileged instructions|Instructions that can only run in kernel mode, for example I/O, hlt and iret.|D|Mode|k5
+k7|Mode transfer|A transfer from user to kernel or kernel to user, triggered by an interrupt, trap or exception.|D|Mode|k5
+k8|Interrupt|An asynchronous hardware event from outside, for example a timer, disk or network.|D|Mode|k7
+k9|Trap|A synchronous transfer to the kernel initiated by the program, typically a system call.|D|Mode|k7
+k10|Exception|A synchronous fault in an instruction: divide-by-zero, illegal memory reference or page fault.|D|Mode|k7
+k11|Upcall|A call from the kernel into user code, for example a UNIX signal.|D|Mode|k7
+k12|Safe mode transfer|A separate kernel stack, a trap table in kernel space, argument validation and copy-in and copy-out.|M|Mode|k7,k6
+k13|Interrupt stack|A separate stack for handlers because the user's stack cannot be trusted and may be too small.|M|Mode|k12
+k14|The trap table|A table of handlers, pointed to by a privileged register.|M|Mode|k12
+k15|System call|A trap to the kernel for a privileged service. Arguments in registers and return value in a register.|M|Mode|k9,k12
+k16|Top and bottom half|The top half is fast and disables interrupts. The bottom half does deferred work and is non-blocking.|M|Mode|k8,k13
+k17|Starting a new process|fork copies the parent, execve replaces the image, and Windows CreateProcess reads from disk.|M|Process|k2,k15
+k18|Booting the kernel|Firmware, then bootloader, then the kernel, then init.|M|Process|k17
+k19|Virtual machines|Trap-and-emulate, sensitive instructions and VT-x with EPT. An upcall from host to guest.|A|Virt|k5,k12
+p1|System call API|The interface of system calls that gives user programs access to the kernel's services.|D|API|k15
+p2|Process management|fork, execve, wait, exit and getpid.|M|Process|p1,k17
+p3|fork in detail|Returns 0 in the child and the child's PID in the parent. The address space is copied.|M|Process|p2
+p4|execve in detail|Replaces text, data, heap and stack. On success it never returns.|M|Process|p2
+p5|wait and exit|wait blocks until a child has exited and collects the status. exit terminates the process.|M|Process|p2
+p6|Zombie and orphan|A zombie has exited but is not reaped. An orphan has a dead parent and is adopted by init.|T|Process|p5
+p7|File descriptor|An integer that refers to an open file. The result of open or create.|D|IO|p1
+p8|Three levels of file access|File descriptor, then open file description with offset and flags, then inode with metadata and blocks.|D|IO|p7
+p9|open, read, write, close, lseek|The basic I/O system calls.|M|IO|p7
+p10|dup and dup2|Duplicates a file descriptor. The basis for redirection.|M|IO|p9
+p11|A simple shell|Loop: prompt, read line, fork, execve in the child, wait in the parent.|A|Shell|p2,p9
+p12|Parsing the command line|strtok splits the line. Remove the newline before execve, or the file will not be found.|M|Shell|p11
+p13|Redirection and pipes|dup2 connects file descriptors 0 and 1 to a file or a pipe. pipe gives two descriptors.|A|Shell|p10,p11
+p14|Interprocess communication|Pipes, sockets, shared memory, message queues and signals. Different costs and different dangers.|D|IPC|p13
+p15|Why IPC is expensive|Every transfer crosses the protection boundary and requires copying and mode transfers.|T|IPC|p14,k12
+p16|Signals|An asynchronous upcall to a process. signal, sigaction and kill.|M|IPC|k11,p14
+p17|C program memory layout|Text, data, BSS, heap and stack. This is where the placement of variables is decided.|D|C|k4
+p18|Pointers and arrays in C|Star and ampersand, array decay, and strings as char pointers with a null terminator.|D|C|p17
+p19|File I/O in C|fopen, fprintf and fclose from the library, versus open, write and close as system calls.|M|C|p9,p17
+p20|Arguments to main|argc and argv. atoi converts text to a number.|M|C|p18
+t1|Why threads|Concurrency inside one process. Cheaper to create than processes and shares the address space.|D|Thread|k1,p2
+t2|The thread abstraction|Each thread runs on its own virtual processor with unpredictable and variable speed.|D|Thread|t1
+t3|Thread versus process|Threads share text, data and heap. Each thread has its own stack, registers and PC.|D|Thread|t2
+t4|Thread control block|Per-thread state: PC, stack pointer, registers, priority and status.|D|Thread|t3,k2
+t5|Thread life cycle|Ready, running, blocked and terminated.|D|Thread|t4,k3
+t6|pthread_create|Creates a thread with a function pointer and an argument.|M|API|t4,p18
+t7|pthread_join|Waits for the thread to finish and collects the return value.|M|API|t6
+t8|pthread_exit and return value|pthread_exit with a void pointer. Returning from the function is the same.|M|API|t7
+t9|pthread_detach|Releases the resources automatically. A detached thread cannot be joined.|M|API|t7
+t10|Shared and private state|Shared is globals, heap and files. Private is stack and registers. The root of race conditions.|T|Thread|t3
+t11|Context switch|Save and restore execution state. Costs time and flushes caches.|M|Thread|t4
+t12|User-level and kernel threads|User threads are managed by a library, kernel threads by the scheduler. Many-to-many.|D|Thread|t5
+t13|Cooperative and preemptive threading|Cooperative yields the CPU. Preemptive is interrupted by a timer.|D|Thread|t12,k8
+t14|yield|The thread voluntarily gives up the CPU so another can run.|M|Thread|t13
+t15|Amdahl's law|Speedup is 1 over (1 minus p) plus p over N. The serial fraction sets the ceiling.|T|Performance|t1
+t16|Threading a server|accept returns, then pthread_create with the socket as the argument.|A|Application|t6,t7
+t17|Thread-safe shared counter|A shared counter without a lock gives lost updates.|A|Application|t10
+s1|Race condition|Correctness depends on the timing of concurrent accesses to shared state.|D|Problem|t10
+s2|Critical section|Code that accesses a shared resource and must run by at most one thread at a time.|D|Problem|s1
+s3|The three requirements|Mutual exclusion, progress and bounded waiting.|T|Problem|s2
+s4|Atomic operation|Indivisible read-modify-write: test-and-set, exchange and compare-and-swap.|D|Mechanism|g11
+s5|Spinlock|A lock that busy-waits with an atomic test. Good for short critical sections.|M|Lock|s4,s3
+s6|Busy waiting|The thread spins in running state and burns CPU instead of sleeping.|T|Lock|s5
+s7|Blocking lock|The thread is set to blocked and woken when the lock is released.|M|Lock|s5,k3
+s8|Mutex|A mutual exclusion lock with ownership. Only the owner can unlock.|M|Lock|s7
+s9|pthread_mutex|pthread_mutex_lock and unlock, with PTHREAD_MUTEX_INITIALIZER.|M|API|s8
+s10|Condition variable|A wait object for a predicate becoming true. Always used together with a mutex.|D|CV|s8
+s11|wait, signal and broadcast|pthread_cond_wait releases the lock and sleeps. signal wakes one, broadcast wakes all.|M|CV|s10
+s12|Mesa semantics and the while loop|signal is a hint. The woken thread must re-test the predicate in a while loop.|T|CV|s11
+s13|Lost wakeup|The signal is sent between the predicate check and wait and is lost. The mutex prevents it.|T|CV|s11
+s14|Spurious wakeup|wait can return without a signal. Hence always while, never if.|T|CV|s12
+s15|Semaphore|A counter with atomic P (wait) and V (post).|D|Semaphore|s4
+s16|Binary and counting semaphore|Binary 0 or 1 acts as a lock without ownership. Counting limits the number of concurrent users.|D|Semaphore|s15
+s17|Semaphore as a lock|Initialise to 1. sem_wait takes the lock and sem_post releases it.|M|Semaphore|s16,s8
+s18|Monitor|Mutex, condition variables and shared state encapsulated in one object.|D|Abstraction|s10,s8
+s19|Producer and consumer|Bounded buffer with two semaphores for free slots and full slots, plus one mutex.|A|Pattern|s15,s9
+s20|Readers and writers|Many readers or one writer. Three variants with different starvation risk.|A|Pattern|s9,s10
+s21|Barging|A new thread takes the lock ahead of a thread that was just woken.|T|CV|s12
+s22|Why semaphores are harmful|Semaphores have no ownership and can be misused across threads. Mutex plus CV expresses intent.|T|Semaphore|s17,s18
+s23|Optimising a critical section|Do the work outside the lock and keep only the update inside.|A|Application|s9
+a1|Lock contention|Many threads want the same lock. The queue and the cache traffic become the bottleneck.|D|Performance|s5
+a2|Cache coherence|All cores must see one copy of the data. The protocol sends invalidations between the caches.|D|Performance|g10
+a3|False sharing|Two variables on the same cache line cause coherence traffic without any real sharing.|T|Performance|a2
+a4|Memory ordering and barriers|Compiler and CPU may reorder memory accesses. A barrier prevents it.|D|Performance|a2
+a5|Fine-grained and coarse-grained locking|Split the lock per object for more parallelism, but get more complexity and deadlock risk.|M|Pattern|a1
+a6|Lock ordering and hierarchy|Everyone takes locks in the same global order. That removes circular waiting.|M|Pattern|a5
+a7|MCS lock|A queued spinlock where each thread spins on its own node. FIFO and constant coherence traffic.|M|Lock|a1,a2
+a8|RCU|Read-copy-update: readers do not lock, writers copy and publish atomically, then a grace period.|M|Lock|a2,a4
+a9|Deadlock|Circular waiting where no process can proceed without intervention.|D|Deadlock|a6
+a10|Coffman's four conditions|Mutual exclusion, hold-and-wait, no preemption and circular wait. All must hold at once.|T|Deadlock|a9
+a11|Prevention|Remove one condition structurally, for example with lock ordering or all-or-nothing.|M|Deadlock|a10
+a12|Avoidance and Banker's algorithm|Refuse requests that lead to an unsafe state. Requires advance knowledge of the need.|M|Deadlock|a10
+a13|Detection and recovery|Wait-for-graph or the reduction algorithm, then roll back or restart.|M|Deadlock|a10
+a14|Safe state|There exists a sequence in which all processes can complete.|T|Deadlock|a12
+a15|Starvation and livelock|Starvation is indefinite postponement. Livelock is processes changing state without progress.|T|Deadlock|a9
+a16|Priority inversion and inheritance|Low priority holds a lock a high priority needs. Solved by letting low inherit high.|T|Deadlock|a9,c9
+a17|Fixing a semaphore deadlock|Two semaphores are taken in different order in producer and consumer. That gives deadlock.|A|Application|a6,a9,s19
+c1|Scheduler and dispatcher|The scheduler picks the next thread. The dispatcher performs the switch.|D|Foundation|t5
+c2|Metrics|Response, turnaround, wait, throughput, fairness and CPU utilisation.|D|Metrics|c1
+c3|FIFO and FCFS|Runs in arrival order and is non-preemptive. Simple, but gives the convoy effect.|M|Algorithm|c1
+c4|The convoy effect|A long job ahead of short jobs delays everyone.|T|Algorithm|c3
+c5|SJF|Shortest job first. Optimal response when all are available, but requires known lengths.|M|Algorithm|c2
+c6|STCF|Preemptive SJF. Optimal turnaround.|M|Algorithm|c5,t13
+c7|Round robin|Rotates with a fixed time quantum. Good response, but more switches.|M|Algorithm|c3,t13
+c8|The significance of the time quantum|A short quantum gives good response and high overhead. Long gives low overhead and poor response.|T|Algorithm|c7
+c9|Priority queue|Highest priority first. Requires aging to avoid starvation.|M|Algorithm|c5
+c10|MLFQ|Several queues with demotion and aging. Approximates SJF without knowing the lengths.|M|Algorithm|c9,c7
+c11|Multiprocessor scheduling|Global or per-core queue, load balancing and work stealing.|M|Multicore|c1,a2
+c12|Cache affinity|The thread should preferably run on the same core as last time.|T|Multicore|c11,a2
+c13|Real-time scheduling|Rate Monotonic is static. EDF is dynamic and optimal when utilisation is at most 1.|M|Real-time|c9
+c14|Computing an RR schedule|Build the timeline, sum the waiting time per job and divide by the number of jobs.|A|Application|c7,c2
+m1|Virtual and physical address|The program sees virtual addresses. The MMU translates them to physical ones.|D|Foundation|k4
+m2|MMU|The hardware that performs the translation on every memory access.|D|Foundation|m1
+m3|Base and bounds|One pair of registers per process. The base is added and the bound is checked.|M|Mechanism|m2
+m4|Limitations of base and bounds|No sharing, non-expandable heap and stack, and fragmentation.|T|Mechanism|m3
+m5|Segmentation|An array of base and bound pairs, one per segment. Gives sharing and protection per segment.|M|Mechanism|m3
+m6|Segment table|Segment gives base, length and read, write and execute rights.|D|Mechanism|m5
+m7|Paging|Virtual and physical memory are divided into equal-sized pages and frames that can be anywhere.|M|Mechanism|m2
+m8|Page and frame|The page is the virtual unit and the frame the physical one. Same size, a power of two.|D|Mechanism|m7
+m9|Address decomposition|The VPN is the address divided by the page size. The offset is the address modulo the page size.|M|Arithmetic|m8
+m10|Page table and PTE|Lookup from VPN to PFN, plus present, dirty and reference bits and rights.|D|Mechanism|m7
+m11|Physical address|PFN times the page size plus the offset.|M|Arithmetic|m9,m10
+m12|Multi-level page table|Split the VPN into pieces. Each level must fit in one page. Saves space.|M|Mechanism|m10
+m13|Page table size|The number of pages is two to the power of virtual bits minus offset bits. Each level has two to the power of bits per level entries.|M|Arithmetic|m12
+m14|Inverted page table|One entry per physical frame instead of per virtual page.|M|Mechanism|m10
+m15|TLB|A cache for translations. Avoids walking the page table every time.|D|Performance|m10
+m16|TLB flush on switch|The entries are process-specific. They must be tagged with an ASID or flushed.|T|Performance|m15,t11
+m17|Page fault|The page is not in memory. The kernel fetches it, updates the PTE and retries the instruction.|M|Fault|m10,k10
+m18|Demand paging|Pages are loaded only when they are referenced.|M|Fault|m17
+m19|Copy-on-write|Pages are shared read-only and copied on the first write. Used by fork.|M|Optimisation|m17,p3
+m20|Zero-on-reference|The page is zeroed on the first reference, not at allocation.|M|Optimisation|m17
+m21|Protection bits|Valid, dirty, reference and rights per PTE or per segment.|D|Protection|m10
+m22|ASLR|Randomises the placement of stack, heap, libraries and text.|M|Security|m1
+m23|Software protection|The kernel cannot trust the user's addresses. Everything must be validated in the system call.|T|Protection|m21,k12
+m24|Segmented paging|Segments that consist of pages. Both mechanisms operate at the same time.|M|Mechanism|m5,m7
+v1|The cache principle|A small and fast copy of data that is used often.|D|Foundation|g10
+v2|Temporal locality|What was used recently is likely to be used again soon.|D|Foundation|v1
+v3|Spatial locality|What lies near something recently used is likely to be used soon.|D|Foundation|v1
+v4|The memory hierarchy|Register, L1, L2, L3, RAM and disk. Size increases and speed falls going down.|D|Foundation|v1
+v5|Cache line|The smallest unit moved between levels, typically 64 bytes.|D|Mechanism|v4
+v6|Hit and miss|A hit means the data is in the cache. A miss means it is fetched from the level below.|D|Mechanism|v5
+v7|Direct-mapped cache|Each address has exactly one slot. Simple, but gives conflict misses.|M|Organisation|v5
+v8|Set-associative cache|Each address can live in one set with N ways. The compromise used in practice.|M|Organisation|v7
+v9|Fully associative cache|Any slot at all. Requires searching all ways.|M|Organisation|v8
+v10|Cache address decomposition|Tag, index for the set, and offset.|M|Arithmetic|v8
+v11|Replacement policy|Optimal (MIN), LRU, FIFO, random and clock.|M|Policy|v6
+v12|Belady's anomaly|FIFO can get more misses when the cache grows. LRU cannot.|T|Policy|v11
+v13|Stack algorithms|The property that more frames never gives more misses.|T|Policy|v12
+v14|Write-through and write-back|Write on immediately, or only on eviction using the dirty bit.|M|Policy|v6
+v15|Working set|The set of pages the process actually uses in a time window.|D|Virtual memory|v11
+v16|Thrashing|Too few frames makes the system spend all its time on page faults and swapping.|T|Virtual memory|v15
+v17|Page fault rate|The number of page faults per reference. The basis for comparing policies.|M|Arithmetic|v11,m17
+v18|Computing MIN, FIFO and LRU|Simulate the frames step by step and count the page faults.|A|Application|v11,v17
+v19|Memory-mapped files|mmap maps a file into the address space. Pages are fetched on demand.|M|Application|v14,m17
+v20|Page cache and buffer cache|The kernel caches disk blocks in free RAM.|D|Application|v19
+v21|Swap|Pages that do not fit in RAM are written to disk.|D|Virtual memory|v16
+f1|Persistence|Data must survive the loss of power.|D|Foundation|g10
+f2|Mechanical disk|Seek, rotational delay and transfer. Rotational time is 60 divided by twice the RPM.|D|Hardware|f1
+f3|SSD and flash|No moving parts. Erase blocks, FTL, wear levelling and write amplification.|D|Hardware|f1
+f4|Disk scheduling|FCFS, SSTF, SCAN and C-SCAN. Reordering requests gives better performance.|M|Hardware|f2
+f5|RAID|0 striping, 1 mirroring, and 4, 5 and 6 with parity. Performance against reliability.|M|Hardware|f2
+f6|The file system abstraction|A file is a named byte sequence. A directory maps names to files.|D|Abstraction|f1
+f7|File system API|open, read, write, close, lseek, unlink and mkdir.|M|API|f6,p9
+f8|Metadata and inode|Owner, group, rights, size, timestamps and block pointers. Not the name.|D|Inode|f6
+f9|Directory|Maps names to inode numbers. The name lives in the directory, not in the inode.|D|Directory|f8
+f10|Hard link and symbolic link|A hard link is several names for the same inode. A symbolic link is a separate file with a path.|D|Directory|f9
+f11|FAT|One table with one entry per block and chained allocation. Simple, but poor for large files.|M|File system|f8
+f12|FAT volume size|Number of blocks times block size, where the number of blocks is two to the power of the bits in the table.|M|Arithmetic|f11
+f13|FFS|Cylinder groups, inode array, 4 KiB blocks and deliberate placement for locality.|M|File system|f8
+f14|FFS allocation|First fit, fragments, and metadata near the data.|M|File system|f13
+f15|NTFS and MFT|The Master File Table has one entry per file, with name and attributes.|M|File system|f8
+f16|Resident and non-resident data|Small files can live inside the MFT entry. Large files use runlists.|D|File system|f15
+f17|File system comparison|Storage efficiency, performance, maximum file size, fragmentation and metadata.|T|File system|f11,f13,f15
+f18|Journaling|Write-ahead log: write the intention first, then the data. Gives crash consistency.|M|Reliability|f13
+f19|Copy-on-write file system|ZFS and btrfs write new blocks and switch the root pointer atomically.|M|Reliability|f18
+f20|fsck and crash consistency|Repairs after a crash. The order of the writes is decisive.|M|Reliability|f18
+f21|VFS and the page cache|A common interface over different file systems, with a cache for disk blocks.|D|Layer|f7,v20
+f22|File system operations in C|fopen, fprintf and fclose, or open, write, fsync and unlink.|A|Application|f7,p19
+f23|Computing an FFS layout|Follow the allocation block by block with first fit.|A|Application|f14
+x1|Threat model|Who attacks, what do they have access to, and what must be protected?|D|Foundation|g12
+x2|Authentication and authorisation|Authentication is who you are. Authorisation is what you are allowed to do.|D|Foundation|x1
+x3|Least privilege|Exactly enough rights to do the job, and no more.|T|Principle|x2
+x4|TCB and attack surface|The less code that runs in the kernel, the less can go wrong.|T|Principle|g12,x3
+x5|Passwords and salt|Salt prevents rainbow tables. A slow KDF makes brute force expensive.|M|Authentication|x2
+x6|Setuid and effective UID|The program runs with the owner's rights. Powerful and dangerous.|M|Authorisation|x2
+x7|Access control|ACL versus capabilities, and DAC versus MAC.|D|Authorisation|x2
+x8|Buffer overflow on the stack|Overwriting the return address gives the attacker control of the program counter.|T|Vulnerability|p17
+x9|Buffer overflow on the heap|Overwriting metadata or neighbouring data.|T|Vulnerability|p17
+x10|Dangerous functions|gets reads without a bound. fgets takes a size and is safe.|T|Vulnerability|x8
+x11|Countermeasures|Stack canary, NX and DEP, ASLR and RELRO.|M|Countermeasure|x8,m22
+x12|ROP and return-to-libc|Reusing existing code when the stack is not executable.|T|Vulnerability|x11
+x13|TOCTOU|Check and use happen at different times, and the state can change in between.|T|Vulnerability|x2
+x14|Confused deputy|A privileged program is tricked into using its right on behalf of the attacker.|T|Vulnerability|x6
+x15|Symmetric and asymmetric crypto|Shared key versus a public and private key pair.|D|Crypto|x1
+x16|Hash, MAC and signature|A hash gives integrity, a MAC gives integrity with a shared key, a signature gives origin.|D|Crypto|x15
+x17|TLS and key exchange|Asymmetric crypto is used to agree on a symmetric session key.|A|Crypto|x15,x16
+x18|DoS and sandboxing|Exhausting resources, and isolating code that cannot be trusted.|D|Threat|x1,x4`;
+const QA={
+g1:[["what is an operating system","Software that abstracts the hardware multiplexes resources and isolates programs"],["what are the three tasks of the operating system","Abstraction multiplexing and isolation"]],
+g2:[["what is an abstraction in an operating system","A simpler model of the hardware for example a file instead of sectors"],["what does a process abstract","The CPU and the running program"]],
+g3:[["what does multiplexing mean","That one physical resource is shared in time or space between many users"]],
+g4:[["why is isolation important","A fault in one program must not be able to take down other programs"]],
+g5:[["what is virtualisation","The illusion of resources that do not exist physically or that exist in smaller numbers"]],
+g6:[["what is the difference between policy and mechanism","Policy is what is chosen and mechanism is how it is carried out"]],
+g7:[["how is availability calculated","MTTF divided by MTTF plus MTTR"],["what does MTTF mean","Mean time to failure that is the average time until a failure"]],
+g8:[["what characterises a microkernel","A minimal kernel with as many services as possible moved to user space"],["what philosophy does the microkernel have","What can live in user space should"]],
+g9:[["what is the kernel","The part of the operating system that runs in privileged mode"]],
+g10:[["what is a cache","A small and fast copy of data that is used often"]],
+g11:[["what is an ISA","The contract between hardware and software that is the instruction set"],["what is a privileged instruction","An instruction that can only run in kernel mode"]],
+g12:[["what is the trusted computing base","All code and hardware that must be correct for security to hold"]],
+k1:[["what is a process","A program in execution with its own address space and its own resources"]],
+k2:[["what does a process control block contain","PID state registers address space and open files"]],
+k3:[["what states does a process have","Running ready and blocked"]],
+k4:[["what does an address space contain","Text data heap and stack"],["which way does the stack grow","Downwards towards lower addresses"]],
+k5:[["what is dual-mode operation","The CPU has two privilege levels kernel in ring 0 and user in ring 3"]],
+k6:[["why do privileged instructions exist","To prevent user programs from interfering with the hardware"]],
+k7:[["what is a mode transfer","A transfer between user mode and kernel mode"]],
+k8:[["what is an interrupt","An asynchronous hardware event from outside for example a timer or a disk"]],
+k9:[["what is a trap","A synchronous transfer to the kernel initiated by the program itself"]],
+k10:[["what is an exception","A synchronous fault in an instruction for example divide-by-zero"],["is a page fault an interrupt","No it is an exception because it is synchronous"]],
+k11:[["what is an upcall","A call from the kernel into user code for example a signal"]],
+k12:[["what is required for a safe mode transfer","A separate kernel stack a trap table validation and copy-in and copy-out"]],
+k13:[["why is a separate interrupt stack needed","The user's stack cannot be trusted and may be too small"]],
+k14:[["what is the trap table","A table of handlers pointed to by a privileged register"]],
+k15:[["what is a system call","A trap to the kernel to have a privileged service performed"]],
+k16:[["what does the top half of an interrupt handler do","It does the most critical work quickly and disables other interrupts"],["why is there a bottom half","To defer heavy work so that the handler stays fast"]],
+k17:[["what is the difference between fork and CreateProcess","fork copies the parent while CreateProcess reads the program from disk"]],
+k18:[["what is the boot order of a machine","Firmware then bootloader then the kernel then init"]],
+k19:[["what is trap-and-emulate","That the hypervisor catches sensitive instructions and emulates them"]],
+p1:[["what is a system call API","The interface of system calls that gives access to the kernel's services"]],
+p2:[["which system calls handle processes","fork execve wait exit and getpid"]],
+p3:[["what does fork return in the child","0"],["what does fork return in the parent","The child's PID"]],
+p4:[["what does execve do","Replaces the process's program and address space"],["does execve ever return on success","No it never returns"]],
+p5:[["what does wait do","Blocks until a child has exited and collects the status"]],
+p6:[["what is a zombie","A process that has exited but is not reaped by its parent"],["what is an orphan","A process whose parent has died and which is adopted by init"]],
+p7:[["what is a file descriptor","An integer that refers to an open file"]],
+p8:[["what three levels does file access have","File descriptor open file description and inode"]],
+p9:[["which system calls are used for file IO","open read write close and lseek"]],
+p10:[["what does dup2 do","Copies a file descriptor to a specific number and is used for redirection"]],
+p11:[["what steps does a simple shell have","Prompt read line fork execve in the child and wait in the parent"]],
+p12:[["why must the newline be removed before execve","Otherwise the file name does not exist because the newline becomes part of the name"]],
+p13:[["what does pipe do","Creates a pipe with two file descriptors for reading and writing"]],
+p14:[["what forms of IPC exist","Pipes sockets shared memory message queues and signals"]],
+p15:[["why is IPC expensive","It crosses the protection boundary and requires copying and mode transfers"]],
+p16:[["what is a signal","An asynchronous upcall to a process"]],
+p17:[["which parts does a C program have in memory","Text data BSS heap and stack"]],
+p18:[["what does ampersand do in C","Takes the address of a variable"],["what does star do in C","Dereferences a pointer and fetches the value"]],
+p19:[["what is the difference between fopen and open","fopen is a library function and open is a system call"]],
+p20:[["what are argc and argv","The number of arguments and the array of argument strings"]],
+t1:[["why use threads instead of processes","Threads are cheaper to create and share the address space"]],
+t2:[["what is the thread abstraction","Each thread runs on its own virtual processor with unpredictable speed"]],
+t3:[["what do threads in the same process share","Text data heap and open files"],["what does each thread have privately","Stack registers and program counter"]],
+t4:[["what does a thread control block contain","PC stack pointer registers priority and status"]],
+t5:[["what states does a thread have","Ready running blocked and terminated"]],
+t6:[["which arguments does pthread_create take","A pointer to the thread variable attributes a function pointer and an argument"]],
+t7:[["what does pthread_join do","Waits for the thread to finish and collects the return value"]],
+t8:[["how does a thread return a value","With pthread_exit or by returning a void pointer"]],
+t9:[["what does pthread_detach do","Releases the thread's resources automatically so it cannot be joined"]],
+t10:[["what is shared and what is private between threads","Shared is globals and heap and private is stack and registers"]],
+t11:[["what does a context switch cost","Time to save state and flushing of caches"]],
+t12:[["what is the difference between user threads and kernel threads","User threads are managed by a library and kernel threads by the scheduler"]],
+t13:[["what is a cooperative thread","A thread that gives up the CPU itself with yield"]],
+t14:[["what does it mean that a thread yields","That it gives up the CPU so another can run"]],
+t15:[["what does Amdahl's law say","Speedup is limited by the serial fraction of the work"]],
+t16:[["how do you make a server multithreaded","Call pthread_create after accept has returned"]],
+t17:[["what happens to a shared counter without a lock","Updates are lost because of a race condition"]],
+s1:[["what is a race condition","Correctness depends on the timing of concurrent accesses to shared state"]],
+s2:[["what is a critical section","Code that must run by at most one thread at a time because it uses shared state"]],
+s3:[["what three requirements must a critical section solution meet","Mutual exclusion progress and bounded waiting"]],
+s4:[["what is an atomic operation","An indivisible read-modify-write for example test-and-set"]],
+s5:[["what is a spinlock","A lock that busy-waits with an atomic test"]],
+s6:[["what is busy waiting","That the thread spins and burns CPU instead of sleeping"]],
+s7:[["what is a blocking lock","A lock that sets the thread to blocked and wakes it on release"]],
+s8:[["what characterises a mutex","Mutual exclusion with ownership so only the owner can unlock"]],
+s9:[["which functions are used for a pthread mutex","pthread_mutex_lock and pthread_mutex_unlock"]],
+s10:[["what is a condition variable","A wait object for a predicate becoming true used together with a mutex"]],
+s11:[["what does pthread_cond_wait do","Releases the mutex and sleeps until it is woken"],["what is the difference between signal and broadcast","signal wakes one thread and broadcast wakes all"]],
+s12:[["why must wait always be in a while loop","Because signal is only a hint and the predicate must be tested again"]],
+s13:[["what is a lost wakeup","That the signal is sent before the thread sleeps and is therefore lost"]],
+s14:[["what is a spurious wakeup","That wait returns without anyone having signalled"]],
+s15:[["what is a semaphore","A counter with atomic operations P and V"]],
+s16:[["what is a binary semaphore","A semaphore with value 0 or 1 that acts as a lock"]],
+s17:[["which initial value makes a semaphore act as a lock","1"]],
+s18:[["what is a monitor","Mutex condition variables and shared state encapsulated in one object"]],
+s19:[["how many semaphores are needed in producer and consumer","Two semaphores for free slots and full slots plus one mutex"]],
+s20:[["what is the readers and writers problem","Many readers or one writer at a time"]],
+s21:[["what is barging","That a new thread takes the lock ahead of a thread that was just woken"]],
+s22:[["why are semaphores considered harmful","They have no ownership and can be misused across threads"]],
+s23:[["how is a critical section optimised","Do the work outside the lock and keep only the update inside"]],
+a1:[["what is lock contention","That many threads compete for the same lock so the queue becomes the bottleneck"]],
+a2:[["what is cache coherence","That all cores must see one copy of the data"]],
+a3:[["what is false sharing","That two variables on the same cache line cause coherence traffic without real sharing"]],
+a4:[["what is a memory barrier","An instruction that prevents reordering of memory accesses across the barrier"]],
+a5:[["what is fine-grained locking","That you split the lock per object to get more parallelism"]],
+a6:[["how do you avoid deadlock with lock ordering","Everyone takes locks in the same global order"]],
+a7:[["what is an MCS lock","A queued spinlock where each thread spins on its own node"]],
+a8:[["what is RCU","Read-copy-update where readers do not lock and writers publish a new copy atomically"],["how many writers does RCU allow at once","One"]],
+a9:[["what is deadlock","Circular waiting where no process can proceed"]],
+a10:[["which four conditions are required for deadlock","Mutual exclusion hold-and-wait no preemption and circular wait"]],
+a11:[["what is deadlock prevention","Removing one of the four conditions structurally"]],
+a12:[["what is Banker's algorithm","An avoidance algorithm that refuses requests that give an unsafe state"]],
+a13:[["how is deadlock detected","With a wait-for-graph or a reduction algorithm"]],
+a14:[["what is a safe state","A state where there is a sequence such that all processes can complete"]],
+a15:[["what is the difference between starvation and livelock","Starvation is indefinite postponement and livelock is movement without progress"]],
+a16:[["what is priority inversion","That a low priority holds a lock a high priority needs"]],
+a17:[["what is the bug in the sem-deadlock example","The two semaphores are taken in different order in producer and consumer"]],
+c1:[["what do the scheduler and dispatcher do","The scheduler picks the next thread and the dispatcher performs the switch"]],
+c2:[["what is response time","The time from a job being ready until it first gets the CPU"]],
+c3:[["what is FIFO scheduling","That jobs run in arrival order and are not interrupted"]],
+c4:[["what is the convoy effect","That a long job ahead of short jobs delays everyone"]],
+c5:[["what is SJF","That the shortest job runs first"]],
+c6:[["what is STCF","Preemptive SJF which gives optimal turnaround"]],
+c7:[["what is round robin","That jobs rotate with a fixed time quantum"]],
+c8:[["what happens when the time quantum increases in round robin","Overhead falls but response gets worse"]],
+c9:[["why is aging needed in a priority queue","To prevent low priorities from starving"]],
+c10:[["what is MLFQ","Several priority queues with demotion and aging"]],
+c11:[["what is work stealing","That an idle core steals work from the tail of another's queue"]],
+c12:[["what is cache affinity","That a thread should preferably run on the same core as last time"]],
+c13:[["what is EDF","Earliest deadline first which is optimal when utilisation is at most 1"]],
+c14:[["how is average waiting time computed in round robin","Sum the waiting time per job and divide by the number of jobs"]],
+m1:[["what is the difference between a virtual and a physical address","Virtual is what the program sees and physical is the address in RAM"]],
+m2:[["what does the MMU do","Translates virtual addresses to physical ones on every memory access"]],
+m3:[["how do base and bounds work","The base is added to the address and the bound is checked to protect memory"]],
+m4:[["what limitations do base and bounds have","No sharing non-expandable heap and stack and fragmentation"]],
+m5:[["what is segmentation","That each segment has its own base and bound pair"]],
+m6:[["what does a segment table contain","Base length and rights per segment"]],
+m7:[["what is paging","That virtual and physical memory are divided into equal-sized pages and frames"]],
+m8:[["what is the difference between a page and a frame","A page is virtual and a frame is physical but they have the same size"]],
+m9:[["how do you find the VPN and the offset","The VPN is the address divided by the page size and the offset is the remainder"]],
+m10:[["what does a PTE contain","The PFN and bits for present dirty reference and rights"]],
+m11:[["how is the physical address computed","PFN times the page size plus the offset"]],
+m12:[["why use a multi-level page table","To save space by not allocating tables for unused regions"]],
+m13:[["how do you find the number of pages","Two to the power of virtual bits minus offset bits"]],
+m14:[["what is an inverted page table","One entry per physical frame instead of per virtual page"]],
+m15:[["what is the TLB","A cache for address translations that avoids walking the page table"]],
+m16:[["why must the TLB be flushed on a process switch","Because the entries are process-specific"]],
+m17:[["what happens on a page fault","The kernel fetches the page updates the PTE and retries the instruction"]],
+m18:[["what is demand paging","That pages are loaded only when they are referenced"]],
+m19:[["what is copy-on-write","That pages are shared read-only and copied on the first write"]],
+m20:[["what is zero-on-reference","That a page is zeroed on the first reference"]],
+m21:[["which protection bits exist in a PTE","Valid dirty reference and rights"]],
+m22:[["what is ASLR","That the placement of stack heap libraries and text is randomised"]],
+m23:[["why must the kernel validate the user's addresses","Because the user can supply an invalid or malicious pointer"]],
+m24:[["what is segmented paging","That segments consist of pages so both mechanisms operate at once"]],
+v1:[["what is a cache","A small and fast copy of data that is used often"]],
+v2:[["what is temporal locality","That what was used recently will be used again soon"]],
+v3:[["what is spatial locality","That what lies near something recently used will be used soon"]],
+v4:[["what is the memory hierarchy","Register L1 L2 L3 RAM and disk with increasing size and falling speed"]],
+v5:[["what is a cache line","The smallest unit moved between levels typically 64 bytes"]],
+v6:[["what is a cache hit","That the data is in the cache so it need not be fetched from below"]],
+v7:[["what is a direct-mapped cache","That each address has exactly one slot in the cache"]],
+v8:[["what is a set-associative cache","That each address can live in one set with several ways"]],
+v9:[["what is a fully associative cache","That a block can live anywhere in the cache"]],
+v10:[["which parts does a cache address have","Tag index and offset"]],
+v11:[["which replacement policies exist","Optimal LRU FIFO random and clock"]],
+v12:[["what is Belady's anomaly","That FIFO can get more misses when the cache grows"]],
+v13:[["what is a stack algorithm","An algorithm where more frames never gives more misses"]],
+v14:[["what is the difference between write-through and write-back","Write-through writes on immediately and write-back on eviction"]],
+v15:[["what is the working set","The set of pages the process actually uses in a time window"]],
+v16:[["what is thrashing","That the system spends all its time on page faults and swapping because it has too few frames"]],
+v17:[["how is the page fault rate computed","The number of page faults divided by the number of references"]],
+v18:[["how is a page replacement exercise solved","Simulate the frames step by step and count the page faults"]],
+v19:[["what does mmap do","Maps a file into the address space so pages are fetched on demand"]],
+v20:[["what is the buffer cache","The kernel's cache of disk blocks in free RAM"]],
+v21:[["what is swap","An area on disk for pages that do not fit in RAM"]],
+f1:[["what does persistence mean","That data survives the loss of power"]],
+f2:[["what is the rotational delay of a disk","60 divided by twice the RPM"]],
+f3:[["what is write amplification on an SSD","That a small write causes a whole erase block to be rewritten"]],
+f4:[["which disk scheduling algorithms exist","FCFS SSTF SCAN and C-SCAN"]],
+f5:[["what is the difference between RAID 1 and RAID 5","RAID 1 mirrors and RAID 5 uses parity"]],
+f6:[["what is a file","A named byte sequence"]],
+f7:[["which system calls are used in the file system API","open read write close lseek unlink and mkdir"]],
+f8:[["what does an inode contain","Owner group rights size timestamps and block pointers"],["is the file name stored in the inode","No the name is stored in the directory"]],
+f9:[["what does a directory do","Maps names to inode numbers"]],
+f10:[["what is the difference between a hard link and a symbolic link","A hard link is several names for the same inode and a symbolic link is a file with a path"]],
+f11:[["how does FAT allocate blocks","With a linked list in a table with one entry per block"]],
+f12:[["how is the largest FAT volume computed","Number of blocks times block size where the number of blocks is two to the power of the bits"]],
+f13:[["what characterises FFS","Cylinder groups an inode array and deliberate placement for locality"]],
+f14:[["which allocation policy does the FFS exercise use","First fit"]],
+f15:[["what is the MFT in NTFS","The Master File Table with one entry per file including name and attributes"]],
+f16:[["what does resident data mean in NTFS","That small files live inside the MFT entry itself"]],
+f17:[["which criteria are file systems compared on","Storage efficiency performance maximum file size fragmentation and metadata"]],
+f18:[["what is journaling","That the intention is written to a log before the data is written"]],
+f19:[["how does a copy-on-write file system give crash consistency","New blocks are written and the root pointer is switched atomically"]],
+f20:[["what does fsck do","Repairs the file system after a crash"]],
+f21:[["what is VFS","A common interface over different file systems"]],
+f22:[["which functions are used to write a file in C","fopen fprintf and fclose"]],
+f23:[["how is an FFS layout exercise solved","Follow the allocation block by block with first fit"]],
+x1:[["what is a threat model","A description of who attacks what they have access to and what must be protected"]],
+x2:[["what is the difference between authentication and authorisation","Authentication is who you are and authorisation is what you are allowed to do"]],
+x3:[["what is least privilege","That you have exactly enough rights to do the job and no more"]],
+x4:[["what is the attack surface","All code an attacker can reach and that must therefore be correct"]],
+x5:[["why are passwords salted","To prevent rainbow tables with precomputed hashes"]],
+x6:[["what does the setuid bit do","The program runs with the owner's rights instead of the user's"]],
+x7:[["what is the difference between DAC and MAC","DAC lets the owner decide and MAC uses system-wide rules"]],
+x8:[["what is the consequence of a buffer overflow on the stack","The attacker can overwrite the return address and control the program counter"]],
+x9:[["what is the consequence of a buffer overflow on the heap","The attacker can overwrite metadata or neighbouring data"]],
+x10:[["why is gets dangerous","It reads without a bound and can write past the buffer"]],
+x11:[["which countermeasures exist against buffer overflow","Stack canary NX and DEP ASLR and RELRO"]],
+x12:[["what is return-to-libc","That the attacker jumps to existing library code instead of their own code"]],
+x13:[["what is TOCTOU","That check and use happen at different times so the state can change in between"]],
+x14:[["what is a confused deputy","That a privileged program uses its right on behalf of the attacker"]],
+x15:[["what is the difference between symmetric and asymmetric crypto","Symmetric uses a shared key and asymmetric a public and private key pair"]],
+x16:[["what does a digital signature give","Integrity and confirmation of origin"]],
+x17:[["how is asymmetric crypto used in TLS","To agree on a symmetric session key"]],
+x18:[["what is sandboxing","Isolating code that cannot be trusted"]]
+};
+</script>
+<script>
+const HM={g:0,k:1,p:2,t:3,s:4,a:5,c:6,m:7,v:8,f:9,x:10};
+const TN={D:"Concept",M:"Mechanism",T:"Property",A:"Application"},TG={D:"●",M:"▶",T:"◆",A:"★"};
+const N={},L=[];
+S.split("\n").forEach(r=>{
+  const a=r.split("|"),id=(a[0]||"").trim();
+  if(!id||!a[1])return;
+  N[id]={id,nm:a[1],ds:a[2],ty:a[3],tm:a[4],h:HM[id[0]],pa:(a[5]||"").split(",").map(s=>s.trim()).filter(Boolean),ch:[]};
+  L.push(N[id]);
+});
+const ANC={};
+function anc(id){if(ANC[id])return ANC[id];const s=new Set();N[id].pa.forEach(p=>{s.add(p);anc(p).forEach(x=>s.add(x))});return ANC[id]=s}
+L.forEach(n=>anc(n.id));
+L.forEach(n=>{n.pa=n.pa.filter(p=>!n.pa.some(q=>q!=p&&ANC[q].has(p)))});
+L.forEach(n=>n.pa.forEach(p=>N[p].ch.push(n.id)));
+const fa=id=>ANC[id]||new Set();
+const des=(id,s=new Set)=>{N[id].ch.forEach(p=>{if(!s.has(p)){s.add(p);des(p,s)}});return s};
+const num=(x,y)=>x.localeCompare(y,"en",{numeric:true});
+const WRAP=(s,m)=>{const o=[];let c="";s.split(/\s+/).forEach(w=>{if(!w)return;if(((c?c+" ":"")+w).length>m&&c){o.push(c);c=w}else c=c?c+" "+w:w});if(c)o.push(c);return o};
+L.forEach(n=>{n.ls=WRAP(n.nm,18).slice(0,3);n.w=Math.min(186,Math.max(96,Math.max(...n.ls.map(s=>s.length))*6.6+24));n.hh=n.ls.length*12+16});
+/* compact labels for the radial view: shorter wrap, so the ring stays readable */
+L.forEach(n=>{n.rls=WRAP(n.nm,13).slice(0,3);n.rw=Math.max(...n.rls.map(s=>s.length))*6.2+18;n.rh=n.rls.length*11+14});
+
+const g=document.getElementById("g"),P=document.getElementById("p"),PI=document.getElementById("pi"),wr=document.querySelector(".w"),lp=document.getElementById("lp");
+let sel=null,done=new Set,strict=false,view="lag",tf={D:1,M:1,T:1,A:1},VW=1000,VH=1000,z=1,z0=1;
+try{done=new Set(JSON.parse(localStorage.getItem("kt-os")||"[]"));strict=localStorage.getItem("kt-os-strict")=="1";view=localStorage.getItem("kt-os-view")||"lag"}catch(e){}
+const save=()=>{try{localStorage.setItem("kt-os",JSON.stringify([...done]))}catch(e){}};
+const lk=i=>strict&&!done.has(i)&&[...fa(i)].some(a=>!done.has(a));
+
+function layLag(){
+  const TOP=10,HEAD=34,ROWH=56,GAPX=22,PADX=16;
+  let y=TOP;const bands=[];
+  H.forEach((_,h)=>{
+    const ns=L.filter(n=>n.h==h);
+    const lv={};
+    const lvl=n=>{
+      if(lv[n.id]!==undefined)return lv[n.id];
+      lv[n.id]=0;
+      const ps=n.pa.filter(p=>N[p].h==h);
+      lv[n.id]=ps.length?1+Math.max(...ps.map(p=>lvl(N[p]))):0;
+      return lv[n.id];
+    };
+    ns.forEach(lvl);
+    const ncol=Math.max(...ns.map(n=>lv[n.id]))+1;
+    const cols=Array.from({length:ncol},()=>[]);
+    ns.forEach(n=>cols[lv[n.id]].push(n));
+    cols.forEach(c=>c.forEach((n,i)=>n.o=i-(c.length-1)/2));
+    const bc=(n,k)=>{const q=n[k].filter(p=>N[p].h==h).map(p=>N[p].o);return q.length?q.reduce((a,b)=>a+b,0)/q.length:n.o};
+    for(let t=0;t<8;t++){
+      for(let i=1;i<cols.length;i++){cols[i].sort((a,b)=>bc(a,"pa")-bc(b,"pa"));cols[i].forEach((n,k)=>n.o=k-(cols[i].length-1)/2)}
+      for(let i=cols.length-2;i>=0;i--){cols[i].sort((a,b)=>bc(a,"ch")-bc(b,"ch"));cols[i].forEach((n,k)=>n.o=k-(cols[i].length-1)/2)}
+    }
+    const cw=cols.map(c=>Math.max(...c.map(n=>n.w))+GAPX),xs=[];let x=0;
+    cw.forEach(w=>{xs.push(x);x+=w});
+    const maxRows=Math.max(...cols.map(c=>c.length)),hh=HEAD+maxRows*ROWH+12;
+    bands.push({h,y,hh,xs,cw,cols:cols.length,width:x,list:cols});
+    y+=hh+14;
+  });
+  VW=Math.max(...bands.map(b=>b.width))+PADX*2;
+  bands.forEach(b=>{
+    const off=(VW-b.width)/2;
+    b.xs=b.xs.map(v=>v+off);
+    b.list.forEach((c,i)=>c.forEach((n,k)=>{n.x=b.xs[i]+n.w/2;n.y=b.y+HEAD+k*ROWH+ROWH/2}));
+  });
+  VH=y;return bands;
+}
+function layNett(){
+  const CW=580,GAP=18,PW=176,PH=46,PG=8;VW=CW*2+GAP+20;const cols=[64,64],regs=[];
+  H.forEach((_,h)=>{
+    const ns=L.filter(n=>n.h==h),rows=Math.ceil(ns.length/3),yy=40,hh=yy+rows*(PH+PG)+6;
+    const c=cols[0]<=cols[1]?0:1,x=10+c*(CW+GAP),y=cols[c];
+    ns.forEach((n,i)=>{n.x=x+14+PW/2+(i%3)*(PW+PG);n.y=y+yy+Math.floor(i/3)*(PH+PG)+PH/2});
+    regs.push({h,x,y,w:CW,hh});cols[c]+=hh+14;
+  });
+  VH=Math.max(...cols)+4;return regs;
+}
+/* ---------- radial mind map: centre -> Part hubs -> nodes in each Part's sector ---------- */
+let radC=null;
+function layRadial(){
+  const PAD=60,RINGS=5;
+  const centre={id:"__root",nm:"Operating Systems",hub:1,h:-1,ty:"D",tm:"Root",pa:[],ch:[],x:0,y:0};
+  const hubs=[],sectors=[];
+
+  /* --- per part: prerequisite depth inside the part, so inner rings hold the basics --- */
+  const parts=H.map((_,h)=>{
+    const ns=L.filter(n=>n.h==h),set=new Set(ns.map(n=>n.id));
+    const depth={};
+    const dep=n=>{
+      if(depth[n.id]!==undefined)return depth[n.id];
+      depth[n.id]=0;
+      const ps=n.pa.filter(p=>set.has(p));
+      depth[n.id]=ps.length?1+Math.max(...ps.map(p=>dep(N[p]))):0;
+      return depth[n.id];
+    };
+    ns.forEach(dep);
+    const sorted=ns.slice().sort((a,b)=>depth[a.id]-depth[b.id]||num(a.id,b.id));
+    return {h,ns,sorted,depth};
+  });
+
+  /* --- sector width proportional to total label width, so dense parts get more room --- */
+  const weight=parts.map(p=>p.ns.reduce((a,n)=>a+n.rw+18,0));
+  const totW=weight.reduce((a,b)=>a+b,0)||1;
+  let ang=-Math.PI/2;
+  parts.forEach((p,i)=>{
+    const span=2*Math.PI*weight[i]/totW;
+    p.ang=ang;p.span=span;p.mid=ang+span/2;
+    sectors.push({h:p.h,ang,span,mid:p.mid});
+    ang+=span;
+  });
+
+  /* --- hub ring: sized from the hub label widths so they never touch --- */
+  const hubW=parts.map(p=>{
+    const ls=WRAP(HN[p.h],20);
+    return Math.max(...ls.map(s=>s.length))*7.4+30;
+  });
+  const hubTotal=hubW.reduce((a,b)=>a+b,0)+parts.length*34;
+  const RH=Math.max(320,hubTotal/(2*Math.PI)*1.12);
+
+  /* --- ring radii: each ring must fit the widest node in any sector --- */
+  const ringR=[];
+  for(let k=0;k<RINGS;k++){
+    let need=0;
+    parts.forEach(p=>{
+      const per=Math.ceil(p.sorted.length/RINGS);
+      const slice=p.sorted.slice(k*per,(k+1)*per);
+      if(!slice.length)return;
+      const w=slice.reduce((a,n)=>a+n.rw+14,0);
+      need=Math.max(need,w/p.span);
+    });
+    ringR[k]=Math.max((k?ringR[k-1]+118:RH+150),need*1.04);
+  }
+
+  /* --- place: within a sector, spread each ring's nodes proportionally to their width,
+         so a wide node gets more arc and never collides with its neighbour --- */
+  parts.forEach(p=>{
+    const per=Math.ceil(p.sorted.length/RINGS);
+    for(let k=0;k<RINGS;k++){
+      const slice=p.sorted.slice(k*per,(k+1)*per);
+      if(!slice.length)continue;
+      const usable=p.span*0.90,a0=p.ang+p.span*0.05;
+      const tot=slice.reduce((a,n)=>a+n.rw+16,0)||1;
+      let cur=a0;
+      slice.forEach(n=>{
+        const w=usable*(n.rw+16)/tot;
+        const a=cur+w/2;
+        n.x=ringR[k]*Math.cos(a);n.y=ringR[k]*Math.sin(a);
+        cur+=w;
+      });
+    }
+    const hub={id:"__h"+p.h,nm:HN[p.h],hub:1,h:p.h,ty:"D",tm:"Part",pa:[],ch:[],x:0,y:0};
+    hub.x=RH*Math.cos(p.mid);hub.y=RH*Math.sin(p.mid);
+    hubs.push(hub);
+  });
+
+  const all=[centre,...hubs,...L];
+  const minX=Math.min(...all.map(n=>n.x-(n.rw||150)/2));
+  const minY=Math.min(...all.map(n=>(n.hub?n.y-30:n.y-(n.rh||44)/2)));
+  const maxX=Math.max(...all.map(n=>n.x+(n.rw||150)/2));
+  const maxY=Math.max(...all.map(n=>(n.hub?n.y+30:n.y+(n.rh||44)/2)));
+  all.forEach(n=>{n.x+=PAD-minX;n.y+=PAD-minY});
+  VW=maxX-minX+PAD*2;VH=maxY-minY+PAD*2;
+  radC={centre,hubs,sectors};
+  return radC;
+}
+let bandsC=[],regsC=[];
+function render(){
+  let h="";
+  if(view=="lag"){
+    bandsC=layLag();
+    bandsC.forEach(b=>{
+      h+=`<rect x="6" y="${b.y}" width="${VW-12}" height="${b.hh}" rx="14" style="fill:var(--c${b.h})" opacity=".07"/><text class="bh" x="20" y="${b.y+22}" style="fill:var(--c${b.h})">${H[b.h]}</text>`;
+      for(let i=1;i<b.cols;i++){const gx=b.xs[i]-10;h+=`<line x1="${gx}" y1="${b.y+30}" x2="${gx}" y2="${b.y+b.hh-6}" stroke="var(--ln)" stroke-width="1" stroke-dasharray="2 6" opacity=".35"/>`}
+    });
+  }else if(view=="nett"){
+    regsC=layNett();
+    regsC.forEach(r=>{h+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.hh}" rx="14" style="fill:var(--c${r.h})" opacity=".07"/><text class="bh" x="${r.x+16}" y="${r.y+24}" style="fill:var(--c${r.h})">${HN[r.h]}</text>`});
+  }else{
+    const R=layRadial();
+    R.sectors.forEach(s=>{
+      const a0=s.ang,a1=s.ang+s.span,r=VW*0.62;
+      h+=`<path d="M${R.centre.x},${R.centre.y} L${R.centre.x+r*Math.cos(a0)},${R.centre.y+r*Math.sin(a0)} A${r},${r} 0 0 1 ${R.centre.x+r*Math.cos(a1)},${R.centre.y+r*Math.sin(a1)} Z" style="fill:var(--c${s.h})" opacity=".055"/>`;
+    });
+    R.hubs.forEach(hb=>{h+=`<line class="e spoke" data-a="__root" data-b="${hb.id}" x1="${R.centre.x}" y1="${R.centre.y}" x2="${hb.x}" y2="${hb.y}"/>`});
+  }
+  if(view!="rad"){
+    L.forEach(n=>n.pa.forEach(p=>{const a=N[p],cross=a.h!=n.h;
+      if(view=="lag"){h+=`<line class="e${cross?" xh":""}" data-a="${a.id}" data-b="${n.id}" x1="${a.x}" y1="${a.y}" x2="${n.x}" y2="${n.y}"/>`}
+      else{const dx=n.x-a.x,dy=n.y-a.y,d=Math.hypot(dx,dy)||1,k=.14,cx=(a.x+n.x)/2-dy/d*d*k,cy=(a.y+n.y)/2+dx/d*d*k;
+        h+=`<path class="e kv" data-a="${a.id}" data-b="${n.id}" d="M${a.x},${a.y}Q${cx},${cy} ${n.x},${n.y}"/>`}
+    }));
+  }else{
+    L.forEach(n=>n.pa.forEach(p=>{const a=N[p];
+      const dx=n.x-a.x,dy=n.y-a.y,d=Math.hypot(dx,dy)||1,k=.10,cx=(a.x+n.x)/2-dy/d*d*k,cy=(a.y+n.y)/2+dx/d*d*k;
+      h+=`<path class="e kv" data-a="${a.id}" data-b="${n.id}" d="M${a.x},${a.y}Q${cx},${cy} ${n.x},${n.y}"/>`}));
+  }
+  L.forEach(n=>{
+    const ls=n.ls;
+    if(view=="lag"){
+      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="${-n.w/2}" y="${-n.hh/2}" width="${n.w}" height="${n.hh}" rx="9"/>${ls.map((s,i)=>`<text y="${(i-(ls.length-1)/2)*12+4}">${s}</text>`).join("")}<text class="gl" x="${n.w/2-6}" y="${n.hh/2-4}">${TG[n.ty]}</text></g>`;
+    }else if(view=="nett"){
+      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="-88" y="-23" width="176" height="46" rx="9"/>${ls.map((s,i)=>`<text y="${(i-(ls.length-1)/2)*12+4}">${s}</text>`).join("")}<text class="gl" x="82" y="19">${TG[n.ty]}</text></g>`;
+    }else{
+      h+=`<g class="n" data-id="${n.id}" style="--cc:var(--c${n.h})" transform="translate(${n.x},${n.y})"><rect x="${-n.rw/2}" y="${-n.rh/2}" width="${n.rw}" height="${n.rh}" rx="8"/>${n.rls.map((s,i)=>`<text y="${(i-(n.rls.length-1)/2)*11+4}" style="font-size:10.5px">${s}</text>`).join("")}</g>`;
+    }
+  });
+  if(view=="rad"){
+    const R=radC;
+    h+=`<g class="n hub root" data-id="__root" style="--cc:var(--fg)" transform="translate(${R.centre.x},${R.centre.y})"><rect x="-104" y="-26" width="208" height="52" rx="26"/><text y="5" style="font-size:14px;font-weight:700">Operating Systems</text></g>`;
+    R.hubs.forEach(hb=>{
+      const ls=WRAP(hb.nm,20);
+      const w=Math.max(...ls.map(s=>s.length))*7.4+30,hh=ls.length*13+18;
+      h+=`<g class="n hub" data-id="${hb.id}" style="--cc:var(--c${hb.h})" transform="translate(${hb.x},${hb.y})"><rect x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" rx="12"/>${ls.map((s,i)=>`<text y="${(i-(ls.length-1)/2)*13+4}" style="font-size:12px">${s}</text>`).join("")}</g>`;
+    });
+  }
+  g.setAttribute("viewBox",`0 0 ${VW} ${VH}`);g.innerHTML=h;
+  z0=Math.min(1.3,Math.max(.25,(wr.clientWidth-16)/VW));zoom(z0);
+  document.getElementById("v1").classList.toggle("on",view=="lag");
+  document.getElementById("v2").classList.toggle("on",view=="nett");
+  document.getElementById("v3").classList.toggle("on",view=="rad");
+  paint();
+}
+function zoom(nz){nz=Math.min(2.5,Math.max(.15,nz));const top=g.getBoundingClientRect().top+scrollY,cx=(wr.scrollLeft+wr.clientWidth/2)/z,cy=(scrollY+innerHeight/2-top)/z;z=nz;g.setAttribute("width",VW*z);g.setAttribute("height",VH*z);wr.scrollLeft=cx*z-wr.clientWidth/2;scrollTo(scrollX,top+cy*z-innerHeight/2)}
+function tog(i){if(!i)return;if(done.has(i)){done.delete(i);if(strict)des(i).forEach(d=>done.delete(d))}else if(!lk(i))done.add(i);save();info();paint()}
+function paint(){
+  document.getElementById("sb").classList.toggle("on",strict);
+  document.getElementById("sw").checked=strict;
+  const A=sel&&N[sel]?fa(sel):new Set(),B=sel&&N[sel]?des(sel):new Set();
+  g.querySelectorAll(".n").forEach(e=>{const i=e.dataset.id,n=N[i];
+    if(!n){const isRoot=i=="__root";e.setAttribute("class","n hub"+(isRoot?" root":"")+(sel?(i==sel?" me":(sel=="__root"||i=="__root")?" nb":" dim"):""));return}
+    e.setAttribute("class","n"+(sel?(i==sel?" me":A.has(i)?" up":B.has(i)?" dn":" dim"):"")+(lk(i)&&i!=sel?" dim":"")+(!tf[n.ty]&&i!=sel?" dim":"")+(done.has(i)?" done":""))});
+  g.querySelectorAll(".e").forEach(e=>{const a=e.dataset.a,b=e.dataset.b;let c="e"+(view=="nett"?" kv":(e.dataset.x=="1"?" xh":""));
+    if(sel&&N[sel]){const up=(A.has(a)||a==sel)&&(A.has(b)||b==sel),dn=(B.has(b)||b==sel)&&(B.has(a)||a==sel);c+=up?" up":dn?" dn":" dim"}
+    else if(sel){c+=" dim"}
+    if(view=="lag"){if(lk(a)||lk(b))c="e dim";else if(done.has(a)&&done.has(b))c+=" done"}
+    e.setAttribute("class",c)});
+}
+function info(){
+  if(!sel){PI.innerHTML=`<div class="tt">No node selected</div>Click a node to see its explanation, prerequisites and what it opens up for.`;return}
+  if(sel=="__root"){
+    PI.innerHTML=`<div class="tt">Operating Systems</div><div>The whole course as one prerequisite tree. Each branch is a part, and every node inside a branch builds on the node closer to the centre. Pick a part to jump into it.</div><div style="margin-top:6px">${H.map((t,i)=>`<button data-id="__h${i}">${HS[i]}</button>`).join(" ")}</div>`;
+    return;
+  }
+  if(sel.startsWith("__h")){
+    const hh=+sel.slice(3),ns=L.filter(n=>n.h==hh);
+    PI.innerHTML=`<div class="r"><div class="tt" style="color:var(--c${hh})">${H[hh]}</div><span class="ty">${ns.length} nodes</span></div><div>${ns.map(n=>`<button data-id="${n.id}">${n.nm}</button>`).join(" ")}</div>`;
+    return;
+  }
+  const n=N[sel],bt=a=>[...a].sort(num).map(i=>`<button data-id="${i}">${N[i].nm}</button>`).join("")||"<i>none</i>";
+  const bl=lk(sel)?`<div style="color:var(--er);margin-top:6px">Locked. Complete first: ${bt([...fa(sel)].filter(a=>!done.has(a)&&N[a].pa.every(p=>done.has(p))))}</div>`:"";
+  PI.innerHTML=`<div class="r"><div class="tt" style="color:var(--c${n.h})">${n.id} ${n.nm} <span class="ty">${TG[n.ty]} ${TN[n.ty]} · ${n.tm}</span></div><label><input type="checkbox" id="ck" ${done.has(sel)?"checked":""} ${lk(sel)?"disabled":""}> Completed</label></div>
+  <div style="margin:2px 0 6px"><span class="pk">Prerequisites, read first:</span> ${bt(n.pa)}</div>
+  <div>${n.ds}</div>
+  <div style="margin-top:6px"><span class="po">Opens up for:</span> ${bt(n.ch)}</div>
+  <div style="margin-top:8px"><button id="lpbtn">Show learning path</button></div>${bl}`;
+}
+function topo(ids){
+  const set=new Set(ids),indeg={},out={};
+  ids.forEach(i=>{indeg[i]=0;out[i]=[]});
+  ids.forEach(i=>N[i].pa.forEach(p=>{if(set.has(p)){indeg[i]++;out[p].push(i)}}));
+  const key=i=>String(N[i].h).padStart(2,"0")+i;
+  const q=ids.filter(i=>indeg[i]==0).sort((a,b)=>key(a).localeCompare(key(b),"en",{numeric:true})),res=[];
+  while(q.length){const i=q.shift();res.push(i);out[i].forEach(j=>{if(--indeg[j]==0)q.push(j)});
+    q.sort((a,b)=>key(a).localeCompare(key(b),"en",{numeric:true}))}
+  return res;
+}
+function openLp(){
+  if(!sel)return;
+  const order=topo([...fa(sel)]),n=N[sel];
+  let h=`<div class="tt" style="font-size:18px;color:var(--c${n.h})">Learning path to ${n.id} ${n.nm}</div>`;
+  h+=`<p style="color:var(--mut);margin:6px 0 14px">Read top to bottom. Each line builds on the line above, and nothing is used before it has been explained.</p>`;
+  h+=`<div class="st">Prerequisites in order (${order.length} nodes)</div><ol>`;
+  order.forEach(i=>{h+=`<li><b>${N[i].id} ${N[i].nm}</b> <span class="ty">${N[i].tm}</span><br><span style="color:var(--mut)">${N[i].ds}</span></li>`});
+  h+=`</ol><div class="st">The node itself</div><ol start="${order.length+1}"><li><b>${n.id} ${n.nm}</b><br>${n.ds}</li></ol>`;
+  if(n.ch.length)h+=`<div class="st">Then you can move on to</div><div>${n.ch.map(i=>`<button data-id="${i}">${N[i].nm}</button>`).join(" ")}</div>`;
+  document.getElementById("lbody").innerHTML=h;
+  lp.classList.add("on");document.body.style.overflow="hidden";
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#zb,#sb,#lg,#pr,#fc,#dp,#lp,#pbar")||(e.target.closest("#p")&&!e.target.closest("button")))return;
+  const t=e.target.closest("[data-id]");sel=t?t.dataset.id:null;info();paint();
+});
+P.addEventListener("change",e=>{if(e.target.id=="ck")tog(sel)});
+P.addEventListener("click",e=>{if(e.target.closest("#lpbtn"))openLp()});
+document.getElementById("sw").addEventListener("change",e=>{strict=e.target.checked;try{localStorage.setItem("kt-os-strict",strict?"1":"0")}catch(x){}info();paint()});
+const setView=v=>{view=v;try{localStorage.setItem("kt-os-view",v)}catch(x){}render();wr.scrollIntoView({block:"start"})};
+document.getElementById("v1").addEventListener("click",()=>setView("lag"));
+document.getElementById("v2").addEventListener("click",()=>setView("nett"));
+document.getElementById("v3").addEventListener("click",()=>setView("rad"));
+document.getElementById("zb").addEventListener("click",e=>{const k=e.target.dataset.z;if(k=="in")zoom(z*1.25);if(k=="out")zoom(z/1.25);if(k=="reset")zoom(z0);if(k=="fit")zoom(Math.min(1.5,(wr.clientWidth-16)/VW))});
+wr.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();zoom(z*(e.deltaY<0?1.1:1/1.1))}},{passive:false});
+document.addEventListener("keydown",e=>{if(e.code!="Space"||!sel)return;if(e.target.closest&&e.target.closest("button,input"))return;e.preventDefault();tog(sel)});
+document.getElementById("lx").addEventListener("click",()=>{lp.classList.remove("on");document.body.style.overflow=""});
+document.getElementById("lg").innerHTML=H.map((t,i)=>`<i class="on" data-h="${i}"><b style="background:var(--c${i})"></b>${HS[i]}</i>`).join("")+`<span style="width:10px"></span>`+Object.keys(TN).map(k=>`<i class="on" data-t="${k}">${TG[k]} ${TN[k]}</i>`).join("");
+document.getElementById("lg").addEventListener("click",e=>{const b=e.target.closest("i");if(!b)return;
+  if(b.dataset.t){const t=b.dataset.t;if(Object.values(tf).filter(Boolean).length==1&&tf[t])return;tf[t]=tf[t]?0:1;b.classList.toggle("on",!!tf[t]);paint()}});
+render();info();
+
+const pr=document.getElementById("pr"),ti=document.getElementById("ti"),tw=document.getElementById("tw"),cr=document.getElementById("cr"),ta=document.getElementById("ta"),sgEl=document.getElementById("seg");
+sgEl.innerHTML=H.map((n,i)=>`<div class="sg" style="--cc:var(--c${i})">${HS[i]}</div>`).join("");
+const Q=[];Object.keys(QA).forEach(id=>QA[id].forEach(([q,a])=>Q.push({id,h:N[id].h,q,a,T:a.toLowerCase().replace(/[.,;:!?()"']/g,"").split(" ")})));
+let deck=[],cur=null,lock=false,prevH=-1,tm=0,hist=[],hp=-1,shuf=true,hid=false,rev=false;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const same=(t,w)=>t===w;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nextQ(){
+  if(hp<hist.length-1){hp++;showQ(hist[hp]);return}
+  let i;
+  if(shuf){if(!deck.length)deck=shuffle(Q.map((_,j)=>j));let k=deck.length-1;for(let j=deck.length-1;j>=0;j--)if(Q[deck[j]].h!=prevH){k=j;break}i=deck.splice(k,1)[0]}
+  else i=hp<0?0:(hist[hp]+1)%Q.length;
+  hist.push(i);hp=hist.length-1;showQ(i)}
+function prevQ(){clearTimeout(tm);if(hp>0){hp--;showQ(hist[hp])}ti.focus()}
+function showQ(i){
+  cur=Q[i];prevH=cur.h;lock=false;rev=false;ti.value="";ta.classList.toggle("hide",hid);
+  pr.style.setProperty("--cc","var(--c"+cur.h+")");
+  [...sgEl.children].forEach((e,k)=>e.classList.toggle("on",k==cur.h));
+  document.getElementById("tp").textContent=N[cur.id].nm;
+  const qa=document.getElementById("qq");qa.textContent="";const al=document.createElement("a");
+  al.href="https://www.google.com/search?q="+encodeURIComponent(cur.q);al.target="_blank";al.rel="noopener noreferrer";
+  al.textContent=cur.q.charAt(0).toUpperCase()+cur.q.slice(1)+(/[?.!]$/.test(cur.q)?"":"?");
+  qa.appendChild(al);draw()}
+function norm(v){let w=v.replace(/\s+/g," ").replace(/^ /,"").split(" ");if(w.length>cur.T.length)w=w.slice(0,cur.T.length);w=w.map((x,i)=>x.slice(0,cur.T[i].length+10));return w.join(" ")}
+function draw(){
+  const W=ti.value.split(" ").map(w=>w.toLowerCase().replace(/[.,;:!?()"']/g,"")),ci=W.length-1;let h="";
+  cur.T.forEach((tw_,i)=>{const tv=W[i],n=Math.max(tw_.length,tv?tv.length:0),bad=tv!==undefined&&i<ci&&!same(tv,tw_);
+    h+=`<span class="w${bad?" bd":""}">`;
+    for(let k=0;k<n;k++){const ch=k<tw_.length?(tv!==undefined&&k<tv.length?tv[k]:tw_[k]):tv[k],c=k>=tw_.length?"x":(tv===undefined||k>=tv.length)?"":tv[k]==tw_[k]?"c":"e";h+=`<i${c?` class="${c}"`:""}>${esc(ch)}</i>`}
+    h+="</span>"+(i<cur.T.length-1?" ":"")});
+  tw.innerHTML=h;caret()}
+function caret(){
+  const W=ti.value.split(" "),ci=W.length-1,ws=tw.children[ci];
+  if(!ws){cr.classList.add("off");return}
+  const ls=ws.children,k=W[ci].length,base=ta.getBoundingClientRect();let r,left;
+  if(k<ls.length){r=ls[k].getBoundingClientRect();left=r.left}else{r=ls[ls.length-1].getBoundingClientRect();left=r.right}
+  cr.classList.toggle("off",document.activeElement!==ti);
+  cr.style.left=(left-base.left-1)+"px";cr.style.top=(r.top-base.top)+"px";cr.style.height=r.height+"px";
+  cr.style.animation="none";void cr.offsetWidth;cr.style.animation=""}
+function fin(){const W=ti.value.split(" ").map(w=>w.toLowerCase().replace(/[.,;:!?()"']/g,""));return W.length==cur.T.length&&W.every((x,i)=>same(x,cur.T[i]))}
+ti.addEventListener("input",()=>{if(lock){ti.value=cur.T.join(" ");return}const v=norm(ti.value);if(v!=ti.value)ti.value=v;draw();if(fin()){lock=true;tm=setTimeout(nextQ,450)}});
+ti.addEventListener("keydown",e=>{if(e.key=="Enter"&&hid&&!rev){rev=true;ta.classList.remove("hide")}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","Enter"].includes(e.key))e.preventDefault()});
+["paste","drop","cut"].forEach(t=>ti.addEventListener(t,e=>e.preventDefault()));
+["select","click","focus"].forEach(t=>ti.addEventListener(t,()=>{const n=ti.value.length;ti.setSelectionRange(n,n);caret()}));
+ti.addEventListener("blur",()=>cr.classList.add("off"));
+function openPr(){pr.classList.add("on");document.body.style.overflow="hidden";deck=[];hist=[];hp=-1;prevH=-1;nextQ();ti.focus()}
+function closePr(){pr.classList.remove("on");document.body.style.overflow="";clearTimeout(tm);lock=true}
+function skip(){clearTimeout(tm);nextQ();ti.focus()}
+document.getElementById("px").addEventListener("click",closePr);
+document.getElementById("sk").addEventListener("click",skip);
+document.getElementById("bk").addEventListener("click",prevQ);
+const sf=document.getElementById("sf"),hd=document.getElementById("hd");
+sf.addEventListener("click",()=>{shuf=!shuf;sf.classList.toggle("on",shuf);sf.setAttribute("aria-pressed",shuf);ti.focus()});
+hd.addEventListener("click",()=>{hid=!hid;hd.classList.toggle("on",hid);hd.setAttribute("aria-pressed",hid);ta.classList.toggle("hide",hid&&!rev);ti.focus()});
+pr.addEventListener("mousedown",e=>{if(!e.target.closest("button,a")){e.preventDefault();ti.focus()}});
+document.addEventListener("keydown",e=>{if(!pr.classList.contains("on"))return;if(e.key=="Escape"){closePr();return}if(e.key=="Tab"){e.preventDefault();e.shiftKey?prevQ():skip();return}if(document.activeElement!==ti&&!e.target.closest("button"))ti.focus()});
+addEventListener("resize",()=>{if(pr.classList.contains("on"))caret()});
+P.addEventListener("click",e=>{if(e.target.closest("#pb"))openPr()});
+zoom(z0);
+
+(()=>{const fc=document.getElementById("fc"),$=i=>document.getElementById(i),SZ=[0,0,16,14,12.5,11,10,9,8.5],MX=[0,0,420,280,190,140,105,85,70];
+let n=4,xc=1,cats=H.map(()=>1),dk=[],fq=null,left=0,st="idle",pv=-1,ok=0,tot=0,cards=[],tk=0;
+const tr=a=>{const m=MX[n];return a.length>m?a.slice(0,m-1).trimEnd()+"…":a};
+const seg=$("fseg");seg.innerHTML=H.map((t,i)=>`<div class="sg sel" data-i="${i}" style="--cc:var(--c${i})">${HS[i]}</div>`).join("");
+function nextF(){tk++;const pool=Q.filter(e=>cats[e.h]),gr=$("fgrid");
+  $("fqq").classList.remove("gone");
+  if(!pool.length){gr.innerHTML="";$("fqq").textContent="No concepts in the selection. Enable more parts.";$("ftp").textContent="";st="idle";return}
+  if(!dk.length)dk=shuffle(pool.map((_,i)=>i));
+  let k=dk.length-1;for(let j=k;j>=0;j--)if(pool[dk[j]].h!=pv){k=j;break}
+  fq=pool[dk.splice(k,1)[0]];pv=fq.h;left=xc+1;st="play";
+  const need=n*n-1,seen=new Set([tr(fq.a)]),ds=[];
+  const add=src=>{for(const e of shuffle(src.slice())){if(ds.length>=need)break;if(e.q==fq.q||e.a==fq.a)continue;const t=tr(e.a);if(seen.has(t))continue;seen.add(t);ds.push(e)}};
+  add(pool);if(ds.length<need)add(Q);
+  cards=shuffle([{a:fq.a,ok:1},...ds.map(e=>({a:e.a,ok:0}))]);
+  fc.style.setProperty("--cc","var(--c"+fq.h+")");
+  [...seg.children].forEach((e,i)=>{e.classList.toggle("sel",!!cats[i]);e.classList.toggle("on",i==fq.h)});
+  $("ftp").textContent=N[fq.id].nm;
+  const qa=$("fqq");qa.textContent="";const al=document.createElement("a");
+  al.href="https://www.google.com/search?q="+encodeURIComponent(fq.q);al.target="_blank";al.rel="noopener noreferrer";
+  al.textContent=fq.q.charAt(0).toUpperCase()+fq.q.slice(1)+(/[?.!]$/.test(fq.q)?"":"?");
+  qa.appendChild(al);
+  gr.style.gridTemplateColumns=gr.style.gridTemplateRows=`repeat(${n},minmax(0,1fr))`;gr.style.fontSize=SZ[n]+"px";
+  gr.innerHTML=cards.map((c,i)=>`<div class="fcd" data-i="${i}" title="${esc(c.a).replace(/"/g,"&quot;")}"><span>${esc(tr(c.a))}</span></div>`).join("");
+  fit();info2()}
+function fit(){let mn=34;const cs_=[...$("fgrid").children];cs_.forEach(c=>{const s=c.firstChild,cs=getComputedStyle(c),W=c.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),T=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);let lo=5,hi=Math.min(34,T);while(hi-lo>.5){const m=(lo+hi)/2;c.style.fontSize=m+"px";if(s.offsetHeight<=T&&s.scrollWidth<=W)lo=m;else hi=m}mn=Math.min(mn,lo)});cs_.forEach(c=>c.style.fontSize=mn+"px")}
+addEventListener("resize",()=>{if(fc.classList.contains("on"))fit()});
+function info2(){$("fn").textContent=n+"×"+n;$("fs").textContent=`Tries left: ${left} · Correct ${ok}/${tot}`;
+  [...document.querySelectorAll("#fctl [data-x]")].forEach(b=>b.classList.toggle("on",+b.dataset.x==xc))}
+function nextLater(){const t=tk;setTimeout(()=>{if(t==tk&&fc.classList.contains("on"))nextF()},220)}
+$("fgrid").addEventListener("click",e=>{const c=e.target.closest(".fcd");if(!c||st!="play"||c.classList.contains("bad"))return;e.stopPropagation();
+  const d=cards[c.dataset.i];
+  if(d.ok){st="busy";ok++;tot++;c.classList.add("good");info2();setTimeout(()=>c.classList.add("gone"),90);nextLater();return}
+  c.classList.add("bad");left--;info2();
+  if(left<=0){st="busy";tot++;info2();[...$("fgrid").children].forEach(x=>{if(cards[x.dataset.i].ok)x.classList.add("good");else if(!x.classList.contains("bad"))x.classList.add("fade")});setTimeout(()=>{if(st=="busy")st="wait"},150)}});
+function cont(){if(st!="wait")return;st="busy";$("fqq").classList.add("gone");const gg=$("fgrid").querySelector(".good");if(gg)gg.classList.add("gone");nextLater()}
+fc.addEventListener("click",e=>{if(e.button==0&&!e.target.closest("button,.sg,#fctl"))cont()});
+document.addEventListener("keydown",e=>{if(!fc.classList.contains("on"))return;
+  if(e.code=="Space")e.stopImmediatePropagation();
+  if(e.key=="Escape"){closeF();return}
+  if(e.target.closest&&e.target.closest("button"))return;
+  if((e.key=="Enter"||e.code=="Space")&&!e.repeat){e.preventDefault();cont()}},true);
+seg.addEventListener("click",e=>{const s=e.target.closest(".sg");if(!s)return;const i=+s.dataset.i;if(cats[i]&&cats.filter(Boolean).length==1)return;cats[i]=cats[i]?0:1;dk=[];nextF()});
+$("fctl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id=="fdn")n=Math.max(2,n-1);else if(b.id=="fup")n=Math.min(8,n+1);else if(b.dataset.x)xc=+b.dataset.x;
+  b.blur();nextF()});
+function openF(){fc.classList.add("on");document.body.style.overflow="hidden";dk=[];pv=-1;ok=0;tot=0;nextF()}
+function closeF(){tk++;st="idle";fc.classList.remove("on");document.body.style.overflow=""}
+$("fx").addEventListener("click",closeF);
+P.addEventListener("click",e=>{if(e.target.closest("#fb"))openF()});
+})();
+
+(()=>{const dp=document.getElementById("dp"),$=i=>document.getElementById(i),seg=$("dseg");
+let on=H.map(()=>1);
+const E=[];Q.forEach(e=>E.push({id:e.id,h:e.h,q:e.q,a:e.a}));
+seg.innerHTML=H.map((t,i)=>`<div class="sg sel" data-i="${i}" style="--cc:var(--c${i})">${HS[i]}</div>`).join("");
+function render(){const s=$("dsr").value.trim().toLowerCase();let c=0,o="";
+  [...seg.children].forEach((e,i)=>e.classList.toggle("sel",!!on[i]));
+  for(let h=0;h<H.length;h++){if(!on[h])continue;let sb="";
+    L.filter(n=>n.h==h).forEach(n=>{const it=E.filter(e=>e.id==n.id&&(!s||(e.q+" "+e.a).toLowerCase().includes(s)));if(!it.length)return;c+=it.length;
+      sb+=`<div class="dsb"><h3>${esc(n.nm)}</h3>${it.map(e=>`<div class="di"><div class="dq"><a href="https://www.google.com/search?q=${encodeURIComponent(e.q)}" target="_blank" rel="noopener noreferrer">${esc(e.q.charAt(0).toUpperCase()+e.q.slice(1))}${/[?.!]$/.test(e.q)?"":"?"}</a></div><div class="da">${esc(e.a)}</div></div>`).join("")}</div>`});
+    if(sb)o+=`<section class="dpt" style="--cc:var(--c${h})"><h2>${esc(H[h])}</h2>${sb}</section>`}
+  $("dls").innerHTML=o||`<p style="text-align:center;color:var(--mut);margin-top:30px">No matches.</p>`;$("dct").textContent=c+" entries"}
+seg.addEventListener("click",e=>{const s=e.target.closest(".sg");if(!s)return;const i=+s.dataset.i;if(on[i]&&on.filter(Boolean).length==1)return;on[i]=on[i]?0:1;render()});
+$("dsr").addEventListener("input",render);
+function openD(){dp.classList.add("on");document.body.style.overflow="hidden";dp.scrollTop=0;render()}
+function closeD(){dp.classList.remove("on");document.body.style.overflow=""}
+$("dx").addEventListener("click",closeD);
+document.addEventListener("keydown",e=>{if(!dp.classList.contains("on"))return;if(e.key=="Escape"){closeD();return}if(e.code=="Space"&&e.target.tagName!="INPUT")e.stopImmediatePropagation()},true);
+P.addEventListener("click",e=>{if(e.target.closest("#df"))openD()});
+})();
+</script>
+</body></html>
