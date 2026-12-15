@@ -44,8 +44,8 @@
 - [ ] **Condition variables**: wait/signal/broadcast, Mesa semantics, `while` loop
 - [ ] **Semaphores**: P/V, binary vs. counting
 - [ ] Monitor
-- [ ] Producer–consumer / bounded buffer (both semaphores and mutex+CV)
-- [ ] Readers–writers (three variants)
+- [ ] Producer-consumer / bounded buffer (both semaphores and mutex+CV)
+- [ ] Readers-writers (three variants)
 - [ ] Lost wakeup, spurious wakeup, barging
 - [ ] Why semaphores are "harmful" compared to mutex+CV
 
@@ -174,7 +174,7 @@
 | **Semaphore** | Counter with atomic P (wait) and V (post) |
 | **Binary semaphore** | Semaphore with value 0/1 - a mutex without ownership |
 | **Monitor** | Mutex + CVs + shared state encapsulated |
-| **Readers–writers** | Many readers or one writer |
+| **Readers-writers** | Many readers or one writer |
 | **Barging** | A new thread takes the lock ahead of one that was just woken |
 | **False sharing** | Two variables on the same cache line cause coherence traffic without logical sharing |
 | **MCS lock** | Queue-based spinlock, FIFO, O(1) coherence traffic |
@@ -281,7 +281,7 @@
 
 # 3. 100 questions with answers
 
-## Part 1 - Introduction and OS structure (1–5)
+## Part 1 - Introduction and OS structure (1-5)
 
 **1. What is an operating system, and what are its three main tasks?**
 An OS sits between the applications and the hardware. It (1) **abstracts** the hardware into a simpler interface (processes, files, sockets), (2) **multiplexes** physical resources (CPU, memory, disk, network) among many processes and users, and (3) **isolates** processes from each other and from the kernel, so that a faulty or malicious process cannot destroy the rest.
@@ -298,7 +298,7 @@ Only minimal mechanism - address-space management, thread scheduling and IPC - l
 **5. What is a virtual machine, and what is a hypervisor?**
 A VM is an emulated machine that runs a complete OS. The hypervisor (VMM) multiplexes the physical machine among several VMs. Type 1 runs directly on the hardware (ESXi, Xen, KVM); type 2 runs as an application on a host OS (VirtualBox). Virtualisation requires trap-and-emulate of sensitive instructions, or hardware support (VT-x/AMD-V) with two levels of page tables (EPT/NPT).
 
-## Part 2 - The kernel abstraction (6–14)
+## Part 2 - The kernel abstraction (6-14)
 
 **6. What is a process?**
 An instance of a program in execution. It consists of an address space (text, data, bss, heap, stack), one or more threads each with its own execution state, and kernel resources such as file descriptors, UID/GID and signal masks. The process is both a **protection unit** and a **scheduling unit**.
@@ -327,7 +327,7 @@ A call from the kernel into user code - the opposite of a system call. It is use
 **14. What happens during the boot of a kernel?**
 The hardware starts in firmware (BIOS or UEFI), which initialises minimally and loads the bootloader. The bootloader (GRUB, systemd-boot) reads the kernel image from disk, sets up a temporary page table and jumps to the kernel's entry point. The kernel initialises the trap table, MMU, scheduler and drivers (via device tree or ACPI), mounts the root file system and starts the first user process (`init`/systemd, PID 1), which starts services and login.
 
-## Part 3 - The programming interface and IPC (15–24)
+## Part 3 - The programming interface and IPC (15-24)
 
 **15. What does `fork()` do, and what does it return?**
 `fork()` creates a new process that is an almost exact copy of the parent: the same address space (copied with copy-on-write), the same open file descriptors (shared open file description, so the file offset is shared) and the same signal handlers. It returns **0 in the child**, **the child's PID in the parent** and **-1 on error**. The order between parent and child is not deterministic.
@@ -359,7 +359,7 @@ A signal is an asynchronous notification from the kernel or another process (SIG
 **24. What is the difference between a blocked and an interrupted system call?**
 A **blocked** system call waits for an event (e.g. `read` on an empty pipe) and is woken when it occurs. An **interrupted** system call returns `-1` with `errno = EINTR` because a signal was delivered while the process was waiting; the program must then typically retry (or use `SA_RESTART`).
 
-## Part 4 - Threads (25–33)
+## Part 4 - Threads (25-33)
 
 **25. What is the difference between a process and a thread?**
 A process has its own address space and resources; a thread is a unit of execution inside a process. Threads in the same process share the address space, heap, global variables and open files, but each has its own stack, registers, PC and scheduling state. Communication between threads is therefore cheap (shared memory), but a bug in one thread can break all of them. Processes are isolated and must use IPC.
@@ -388,7 +388,7 @@ The speedup with $N$ processors when a fraction $p$ can be parallelised is $S = 
 **33. What is a context switch, and what does it cost?**
 Saving the running thread's/process's context (registers, PC, SP, FPU state) and restoring another's. The direct cost is a few hundred instructions; the indirect cost is that cache and TLB go cold (especially on a process switch, which also switches the page table and therefore flushes the TLB). That is why thread switches are cheaper than process switches.
 
-## Part 5 - Synchronisation (34–47)
+## Part 5 - Synchronisation (34-47)
 
 **34. What is a race condition?**
 A situation where the program's correctness depends on the relative order of concurrent accesses to shared state, where at least one is a write. `counter++` is three instructions (load, add, store), and the scheduler can switch between them, so two threads can both read the same value and one update is lost.
@@ -417,7 +417,7 @@ Under Mesa semantics (what POSIX and most systems use), `signal` is only a hint:
 **42. What is a semaphore, and what do P and V mean?**
 A semaphore is an integer variable with two atomic operations: **P**/`wait`/`sem_wait` decrements and blocks if the value would become negative; **V**/`signal`/`sem_post` increments and wakes a waiter. A binary semaphore (0/1) is a mutex without ownership; a counting semaphore is used to count available resources (e.g. slots in a buffer).
 
-**43. How do you solve producer–consumer with semaphores?**
+**43. How do you solve producer-consumer with semaphores?**
 Three semaphores: `empty = N` (free slots), `full = 0` (filled slots), `mutex = 1` (the buffer). Producer: `P(empty); P(mutex); put(); V(mutex); V(full);`. Consumer: `P(full); P(mutex); get(); V(mutex); V(empty);`. The order is critical: taking `mutex` before `empty`/`full` deadlocks when the buffer is full/empty.
 
 **44. What is the problem with semaphores compared to mutex + CV?**
@@ -426,13 +426,13 @@ Semaphores are unstructured: they have no ownership, they can be used both for m
 **45. What is a monitor?**
 An abstraction that combines a mutex and one or more condition variables with shared state: only one thread can be inside the monitor at a time, and waiting happens on CVs inside the monitor. Java `synchronized` and `wait`/`notify` are a monitor. It provides encapsulation and makes it harder to forget the lock.
 
-**46. What is the readers–writers problem, and what are the three variants?**
+**46. What is the readers-writers problem, and what are the three variants?**
 Several readers can read concurrently, but a writer must have exclusive access. The **first variant** (readers preference) gives readers priority - writers can starve. The **second variant** (writers preference) gives writers priority - readers can starve. The **third variant** gives FIFO fairness. The solution uses a mutex for the reader counter, a "turnstile" semaphore to block new readers while a writer waits, and a semaphore for the resource itself.
 
 **47. What is false sharing?**
 Two independent variables that lie on the same cache line (typically 64 B) are shared between cores. When one core writes to its variable, the whole line is invalidated in the others, even though they never touch the other's variable. The result is coherence traffic and a performance loss with no logical sharing. The solution is padding/alignment so that each variable gets its own cache line.
 
-## Part 6 - Deadlock (48–54)
+## Part 6 - Deadlock (48-54)
 
 **48. What is the difference between deadlock and starvation?**
 **Deadlock** is a permanent standstill where a cycle of processes each hold a resource and wait for another, so none can proceed without outside intervention. **Starvation** is indefinite postponement: the process is runnable and would proceed if the others finished, but the policy keeps passing it over (low priority, readers preference). The system makes progress under starvation, but not under deadlock; deadlock requires a cycle, starvation does not.
@@ -455,7 +455,7 @@ A high-priority thread is blocked indirectly by a low-priority thread holding a 
 **54. How do you avoid deadlock in practice?**
 Global lock ordering (always take lock A before B), take all the locks you need at once, use timeouts/`try_lock` with rollback, keep critical sections short and never call unknown code while holding a lock, and use tools like `lockdep` in Linux that detect cycles in the lock graph at runtime.
 
-## Part 7 - Scheduling (55–64)
+## Part 7 - Scheduling (55-64)
 
 **55. Which metrics are used to evaluate a scheduler?**
 **Response time** (time from the job becoming ready to its first CPU allocation), **turnaround time** (from submission to completion), **throughput** (jobs per unit time), **waiting time** (total time in the ready queue), CPU utilisation and **fairness**. You cannot optimise all of them at once - there is always a trade-off, typically response vs. throughput.
@@ -467,7 +467,7 @@ First-In-First-Out runs the jobs in arrival order, non-preemptively. It is optim
 **Shortest Job First** is non-preemptive and picks the job with the shortest total run time; it is optimal for average response time when all jobs are available at once. **STCF** (Shortest Time-to-Completion First, preemptive SJF) picks the job with the shortest remaining time and preempts when a shorter one arrives; it is optimal for average turnaround time. Both require the run time to be known in advance, which it rarely is - so one estimates with exponential smoothing.
 
 **58. What is Round Robin, and what is the trade-off?**
-RR gives each job a fixed quantum (typically 1–100 ms) and rotates through the ready queue, preemptively on timer interrupt. It gives good response time and fairness, but poor turnaround because all jobs drag each other out in time. A short quantum gives better response but more overhead from context switches; a long quantum approaches FIFO.
+RR gives each job a fixed quantum (typically 1-100 ms) and rotates through the ready queue, preemptively on timer interrupt. It gives good response time and fairness, but poor turnaround because all jobs drag each other out in time. A short quantum gives better response but more overhead from context switches; a long quantum approaches FIFO.
 
 **59. What is the convoy effect?**
 When a CPU-bound job sits ahead of many I/O-bound jobs in the queue, all the short ones must wait for the long one, and both the CPU and the I/O devices go idle in periods. That gives poor utilisation and high average response time. The solution is to give I/O-bound jobs higher priority or run them first (as MLFQ does).
@@ -487,7 +487,7 @@ Each core has its own run queue, typically a deque. A core takes work from the *
 **64. What is the difference between EDF and Rate Monotonic in real-time scheduling?**
 **Rate Monotonic** is static priority: the shortest period gets the highest priority. **EDF** (Earliest Deadline First) is dynamic: the job with the nearest deadline runs first. EDF is optimal for a uniprocessor as long as utilisation $\sum C_i/T_i \le 1$; RM only guarantees up to about 69 % utilisation for arbitrary periods, but is simpler and more predictable.
 
-## Part 8 - Address translation (65–73)
+## Part 8 - Address translation (65-73)
 
 **65. Why is address translation needed?**
 To give each process its own virtual address space, so that (1) **isolation** is achieved - a process cannot address another's or the kernel's memory, (2) physical memory can be shared and over-committed, (3) programs can be linked to fixed virtual addresses regardless of where they are loaded, and (4) you get benefits such as demand paging, COW and memory-mapped files.
@@ -508,7 +508,7 @@ Number of virtual pages $= 2^{\text{VA bits}} / 2^{\text{offset bits}}$. With a 
 A single-level table must cover the entire virtual address space, including the enormous holes. A multi-level table splits the index into pieces and lets each level point to a table that is only allocated if it is in use. For a sparse address space (typically: text, data, stack, heap) only a few tables are allocated, so memory use becomes proportional to what is actually mapped. The price is several memory accesses per translation - hence the TLB.
 
 **71. What is a TLB?**
-The **Translation Lookaside Buffer** is a small, fast, fully associative cache in the MMU for recent address translations (typically 16–512 entries). A hit costs ~1 cycle; a miss costs a page-table walk (several memory accesses). On a context switch the TLB must be flushed or tagged with ASID/PCID, otherwise processes would see each other's translations.
+The **Translation Lookaside Buffer** is a small, fast, fully associative cache in the MMU for recent address translations (typically 16-512 entries). A hit costs ~1 cycle; a miss costs a page-table walk (several memory accesses). On a context switch the TLB must be flushed or tagged with ASID/PCID, otherwise processes would see each other's translations.
 
 **72. What happens on a page fault?**
 The MMU finds no valid PTE and raises a trap to the kernel. The kernel checks whether the address is legal for the process (otherwise SIGSEGV), finds a free frame (or evicts a page via the replacement policy, writing it back if dirty), reads the page from disk/swap, updates the PTE, flushes the TLB entry and restarts the faulting instruction. The process notices nothing.
@@ -516,13 +516,13 @@ The MMU finds no valid PTE and raises a trap to the kernel. The kernel checks wh
 **73. What is copy-on-write?**
 On `fork`, the pages are not copied; both processes map the same physical frames read-only. When one of them writes, a page fault is raised, the kernel copies the page to a new frame, gives the writer write access and lets the other keep the original. That makes `fork` cheap when the child immediately calls `exec` (which discards everything), and saves memory as long as the pages are not modified.
 
-## Part 9 - Caching and virtual memory (74–80)
+## Part 9 - Caching and virtual memory (74-80)
 
 **74. What is the principle behind a cache, and what is locality?**
 A cache is a small, fast store that holds a subset of the data from a larger, slower store, based on the fact that programs have locality. **Temporal locality**: recently used data is used again soon (loops, variables). **Spatial locality**: data near each other is used together (arrays, sequential instructions). The hit rate determines whether the cache helps.
 
 **75. What is the difference between direct-mapped, set-associative and fully associative cache?**
-**Direct-mapped**: each block has exactly one slot, so the index determines the placement - simple and cheap, but conflict misses when two blocks map to the same slot. **Fully associative**: a block can go anywhere - no conflict misses, but requires parallel search of all ways (expensive). **Set-associative**: $N$ ways per set, the compromise between the two; typically 4–16 ways.
+**Direct-mapped**: each block has exactly one slot, so the index determines the placement - simple and cheap, but conflict misses when two blocks map to the same slot. **Fully associative**: a block can go anywhere - no conflict misses, but requires parallel search of all ways (expensive). **Set-associative**: $N$ ways per set, the compromise between the two; typically 4-16 ways.
 
 **76. Which replacement policies exist, and what are their properties?**
 **Optimal (MIN)** evicts the one used furthest in the future - best, but requires the future, so reference only. **LRU** evicts the least recently used - near optimal, but hard to implement exactly; approximated with clock/second-chance. **FIFO** evicts the oldest - simple, but can suffer Belady's anomaly. **Random** is simple and surprisingly competitive. For page replacement, clock or working-set-based is often used.
@@ -539,7 +539,7 @@ The **working set** is the set of pages a process has referenced in the last tim
 **80. What is a memory-mapped file?**
 `mmap` maps a file's pages into the process's address space, so the file is read and written with ordinary memory operations instead of `read`/`write`. The pages are loaded lazily on page fault, and shared mappings (`MAP_SHARED`) are written back to the file on eviction or `msync`. It gives fast access, sharing between processes and easy structuring of large files, but an access error gives SIGBUS/SIGSEGV instead of error codes.
 
-## Part 10 - File systems (81–90)
+## Part 10 - File systems (81-90)
 
 **81. What are the two most important design factors for a file system?**
 **Performance** and **reliability**, and they pull against each other. Performance is about the number of I/Os: block size (large blocks give good sequential throughput but internal fragmentation), allocation policy (contiguous vs. scattered), caching/read-ahead and directory structure. Reliability is about surviving a crash at any moment: journaling or copy-on-write, checksums, atomic metadata updates, write ordering and fsck - all of which cost extra writes.
@@ -571,7 +571,7 @@ Data is never overwritten in place. A change writes new blocks and updates the p
 **90. What are VFS and the page cache?**
 **VFS** (Virtual File System) is the kernel's abstraction layer that provides one common interface (`open`, `read`, `write`, `readdir`) over different file systems (ext4, NTFS, NFS, tmpfs) via the object types superblock, inode, dentry and file. The **page cache** is the kernel's cache of file pages in free RAM; reads hit the cache, and writes go to the cache and are written back asynchronously (write-back). It is crucial for performance and is shared with memory-mapped files.
 
-## Part 11 - Storage systems (91–94)
+## Part 11 - Storage systems (91-94)
 
 **91. What does the access time of a hard disk consist of?**
 **Seek time** (moving the arm to the right track), **rotational latency** (waiting for the sector to rotate under the head - on average half a revolution, $\frac{60}{2 \cdot \text{RPM}}$ seconds) and **transfer time** (reading the data). Seek and rotation dominate, which is why sequential access is enormously cheaper than random, and why block size and placement matter so much.
@@ -585,7 +585,7 @@ When updating a stripe in RAID 4/5/6, data and parity must be written; if this i
 **94. How does flash/SSD work, and what is write amplification?**
 Flash can be read and written in **pages**, but erased only in whole **erase blocks**. An **FTL** (Flash Translation Layer) maps logical blocks to physical ones and handles the fact that a page must be written to a new location because it cannot be overwritten before the block is erased (out-of-place update). **Wear leveling** spreads writes across the blocks because each block tolerates a limited number of cycles. **Write amplification** is the ratio of physically written bytes to logically written bytes - it increases when garbage collection must copy valid pages out of a block before erasing it. **TRIM** helps the FTL know which pages are free.
 
-## Part 12 - Security (95–100)
+## Part 12 - Security (95-100)
 
 **95. What is the difference between authentication and authorisation?**
 **Authentication** is proving who you are (password, key, biometrics, certificate). **Authorisation** is deciding what you are allowed to do (permissions, ACLs, capabilities). Authentication comes first; authorisation presupposes an identity.

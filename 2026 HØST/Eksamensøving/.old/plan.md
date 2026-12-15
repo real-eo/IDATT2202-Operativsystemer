@@ -281,7 +281,7 @@
 
 # 3. 100 spørsmål med svar
 
-## Del 1 - Introduksjon og OS-struktur (1–5)
+## Del 1 - Introduksjon og OS-struktur (1-5)
 
 **1. Hva er et operativsystem, og hvilke tre hovedoppgaver har det?**
 Et OS ligger mellom applikasjonene og maskinvaren. Det (1) **abstraherer** maskinvaren til et enklere grensesnitt (prosesser, filer, sockets), (2) **multiplexer** fysiske ressurser (CPU, minne, disk, nett) mellom mange prosesser og brukere, og (3) **isolerer** prosesser fra hverandre og fra kjernen, slik at en feil eller ondsinnet prosess ikke kan ødelegge resten.
@@ -298,7 +298,7 @@ Bare minimal mekanisme - adresseromsstyring, trådscheduling og IPC - ligger i k
 **5. Hva er en virtuell maskin, og hva er en hypervisor?**
 En VM er en emulert maskin som kjører et helt OS. Hypervisoren (VMM) multiplexer den fysiske maskinen mellom flere VM-er. Type 1 kjører direkte på maskinvaren (ESXi, Xen, KVM); type 2 kjører som applikasjon på et verts-OS (VirtualBox). Virtualisering krever trap-and-emulate av sensitive instruksjoner, eller maskinvarestøtte (VT-x/AMD-V) med to nivåer page tables (EPT/NPT).
 
-## Del 2 - Kjernabstraksjonen (6–14)
+## Del 2 - Kjernabstraksjonen (6-14)
 
 **6. Hva er en prosess?**
 En instans av et program i kjøring. Den består av et adresserom (text, data, bss, heap, stack), en eller flere tråder med hver sin kjøretilstand, og kjerneressurser som filbeskrivelser, UID/GID og signalmasker. Prosessen er både en **beskyttelsesenhet** og en **scheduling-enhet**.
@@ -327,7 +327,7 @@ Et kall fra kjernen inn i brukerkode - motsatt av et systemkall. Det brukes når
 **14. Hva skjer under boot av en kjerne?**
 Maskinvaren starter i firmware (BIOS eller UEFI), som initialiserer minimalt og laster bootloaderen. Bootloaderen (GRUB, systemd-boot) leser kjernelbildet fra disk, setter opp en midlertidig page table og hopper til kjernens entry point. Kjernen initialiserer trap-tabellen, MMU, scheduler og drivere (via device tree eller ACPI), monterer rotfilsystemet og starter den første brukerprosessen (`init`/systemd, PID 1), som starter tjenester og login.
 
-## Del 3 - Programmeringsgrensesnittet og IPC (15–24)
+## Del 3 - Programmeringsgrensesnittet og IPC (15-24)
 
 **15. Hva gjør `fork()`, og hva returnerer den?**
 `fork()` lager en ny prosess som er en nesten eksakt kopi av forelderen: samme adresserom (kopiert med copy-on-write), samme åpne filbeskrivelser (delt open file description, så filoffset deles) og samme signalhandlere. Den returnerer **0 i barnet**, **barnets PID i forelderen** og **-1 ved feil**. Rekkefølgen mellom forelder og barn er ikke deterministisk.
@@ -359,7 +359,7 @@ Et signal er en asynkron varsling fra kjernen eller en annen prosess (SIGINT, SI
 **24. Hva er forskjellen på en blokkert og en avbrutt systemkall?**
 En **blokkert** systemkall venter på en hendelse (f.eks. `read` på en tom pipe) og vekkes når den inntreffer. En **avbrutt** systemkall returnerer `-1` med `errno = EINTR` fordi et signal ble levert mens prosessen ventet; programmet må da typisk prøve på nytt (eller bruke `SA_RESTART`).
 
-## Del 4 - Tråder (25–33)
+## Del 4 - Tråder (25-33)
 
 **25. Hva er forskjellen på en prosess og en tråd?**
 En prosess har eget adresserom og egne ressurser; en tråd er en utførelsesenhet inne i en prosess. Tråder i samme prosess deler adresserom, heap, globale variabler og åpne filer, men har hver sin stack, registre, PC og scheduling-tilstand. Derfor er kommunikasjon mellom tråder billig (delt minne), men en bug i én tråd kan ødelegge for alle. Prosesser er isolerte og må bruke IPC.
@@ -388,7 +388,7 @@ Speedup med $N$ prosessorer når en andel $p$ kan parallelliseres er $S = \frac{
 **33. Hva er en context switch, og hva koster den?**
 Lagring av den kjørende trådens/prosessens kontekst (registre, PC, SP, FPU-tilstand) og gjenoppretting av en annens. Direkte kostnad er noen hundre instruksjoner; indirekte kostnad er at cache og TLB blir kalde (spesielt ved prosessbytte, som også bytter page table og dermed flusher TLB). Derfor er trådbytte billigere enn prosessbytte.
 
-## Del 5 - Synkronisering (34–47)
+## Del 5 - Synkronisering (34-47)
 
 **34. Hva er en race condition?**
 En situasjon der programmets korrekthet avhenger av den relative rekkefølgen av samtidige tilganger til delt tilstand, der minst én er en skriving. `counter++` er tre instruksjoner (load, add, store), og scheduler kan bytte mellom dem, så to tråder kan begge lese samme verdi og én oppdatering går tapt.
@@ -432,7 +432,7 @@ Flere lesere kan lese samtidig, men en skriver må ha eksklusiv tilgang. **Førs
 **47. Hva er false sharing?**
 To uavhengige variabler som ligger på samme cache-linje (typisk 64 B) deles mellom kjerner. Når én kjerne skriver til sin variabel, invalideres hele linjen hos de andre, selv om de aldri rører den andres variabel. Resultatet er coherence-trafikk og ytelsestap uten noen logisk deling. Løsningen er padding/alignering slik at hver variabel får sin egen cache-linje.
 
-## Del 6 - Deadlock (48–54)
+## Del 6 - Deadlock (48-54)
 
 **48. Hva er forskjellen på deadlock og starvation?**
 **Deadlock** er en permanent stillstand der en syklus av prosesser hver holder en ressurs og venter på en annen, så ingen kan komme videre uten inngripen utenfra. **Starvation** er ubestemt utsettelse: prosessen er kjørbar og ville kommet videre hvis de andre ble ferdige, men policyen velger den stadig bort (lav prioritet, readers-preferanse). Systemet gjør fremgang ved starvation, men ikke ved deadlock; deadlock krever en syklus, starvation gjør det ikke.
@@ -455,7 +455,7 @@ En høy-prioritert tråd blokkeres indirekte av en lav-prioritert tråd som hold
 **54. Hvordan unngår man deadlock i praksis?**
 Global låserekkefølge (alltid ta lås A før B), ta alle låser man trenger samtidig, bruke timeouts/`try_lock` med tilbakerulling, holde kritiske seksjoner korte og aldri kalle ukjent kode mens man holder en lås, og bruke verktøy som `lockdep` i Linux som oppdager sykluser i låsegrafen ved kjøring.
 
-## Del 7 - Scheduling (55–64)
+## Del 7 - Scheduling (55-64)
 
 **55. Hvilke metrikker brukes for å vurdere en scheduler?**
 **Response time** (tid fra jobben blir klar til den første gang får CPU), **turnaround time** (fra innlevering til fullføring), **throughput** (jobber per tidsenhet), **waiting time** (total tid i ready-kø), CPU-utnyttelse og **fairness**. Man kan ikke optimalisere alle samtidig - det er alltid en avveining, typisk response vs. throughput.
@@ -467,7 +467,7 @@ First-In-First-Out kjører jobbene i ankomstorden, ikke-preemptivt. Den er optim
 **Shortest Job First** er ikke-preemptiv og velger jobben med kortest total kjøretid; den er optimal for gjennomsnittlig response time når alle jobber er tilgjengelige samtidig. **STCF** (Shortest Time-to-Completion First, preemptiv SJF) velger jobben med kortest gjenstående tid og preempterer når en kortere ankommer; den er optimal for gjennomsnittlig turnaround time. Begge krever at kjøretiden er kjent på forhånd, noe den sjelden er - derfor estimerer man med eksponentiell glatting.
 
 **58. Hva er Round Robin, og hva er avveiningen?**
-RR gir hver jobb et fast kvantum (typisk 1–100 ms) og roterer i ready-køen, preemptivt ved timer-interrupt. Det gir god response time og fairness, men dårlig turnaround fordi alle jobber drar hverandre ut i tid. Kort kvantum gir bedre respons, men mer overhead fra context switches; langt kvantum nærmer seg FIFO.
+RR gir hver jobb et fast kvantum (typisk 1-100 ms) og roterer i ready-køen, preemptivt ved timer-interrupt. Det gir god response time og fairness, men dårlig turnaround fordi alle jobber drar hverandre ut i tid. Kort kvantum gir bedre respons, men mer overhead fra context switches; langt kvantum nærmer seg FIFO.
 
 **59. Hva er convoy-effekten?**
 Når en CPU-bundet jobb ligger foran mange I/O-bundne jobber i køen, må alle de korte vente på den lange, og både CPU og I/O-enheter går ledige i perioder. Det gir dårlig utnyttelse og høy gjennomsnittlig response time. Løsningen er å la I/O-bundne jobber få høyere prioritet eller kjøre dem først (som MLFQ gjør).
@@ -487,7 +487,7 @@ Hver kjerne har sin egen run queue, typisk en deque. En kjerne tar arbeid fra **
 **64. Hva er forskjellen på EDF og Rate Monotonic i sanntidsscheduling?**
 **Rate Monotonic** er statisk prioritet: kortest periode får høyest prioritet. **EDF** (Earliest Deadline First) er dynamisk: jobben med nærmeste deadline kjører først. EDF er optimal for enkeltprosessor så lenge utnyttelsen $\sum C_i/T_i \le 1$; RM garanterer bare opptil ca. 69 % utnyttelse for vilkårlige perioder, men er enklere og mer forutsigbar.
 
-## Del 8 - Adresseoversettelse (65–73)
+## Del 8 - Adresseoversettelse (65-73)
 
 **65. Hvorfor trengs adresseoversettelse?**
 For å gi hver prosess sitt eget virtuelle adresserom, slik at (1) **isolasjon** oppnås - en prosess kan ikke adressere en annens eller kjernens minne, (2) fysisk minne kan deles og over-allokeres, (3) programmer kan lenkes til faste virtuelle adresser uavhengig av hvor de lastes, og (4) man får fordeler som demand paging, COW og minnemappede filer.
@@ -508,7 +508,7 @@ Antall virtuelle sider $= 2^{\text{VA-bits}} / 2^{\text{offset-bits}}$. Med 32-b
 En en-nivå tabell må dekke hele det virtuelle adresserommet, også de enorme hullene. En flernivåtabell deler indeksen i biter og lar hvert nivå peke til en tabell som bare allokeres hvis den er i bruk. For et sparsomt adresserom (typisk: text, data, stack, heap) allokeres bare noen få tabeller, så minnebruken blir proporsjonal med det som faktisk er mappet. Prisen er flere minnetilganger per oversettelse - derfor TLB.
 
 **71. Hva er en TLB?**
-**Translation Lookaside Buffer** er en liten, rask, fullt assosiativ cache i MMU-en for nylige adresseoversettelser (typisk 16–512 oppføringer). Treff koster ~1 syklus; bom koster en page-table walk (flere minnetilganger). Ved context switch må TLB flushes eller tagges med ASID/PCID, ellers ville prosesser sett hverandres oversettelser.
+**Translation Lookaside Buffer** er en liten, rask, fullt assosiativ cache i MMU-en for nylige adresseoversettelser (typisk 16-512 oppføringer). Treff koster ~1 syklus; bom koster en page-table walk (flere minnetilganger). Ved context switch må TLB flushes eller tagges med ASID/PCID, ellers ville prosesser sett hverandres oversettelser.
 
 **72. Hva skjer ved en page fault?**
 MMU-en finner ikke en gyldig PTE og utløser en trap til kjernen. Kjernen sjekker om adressen er lovlig for prosessen (ellers SIGSEGV), finner en ledig ramme (eller ofrer en side via replacement policy, og skriver den tilbake hvis dirty), leser siden fra disk/swap, oppdaterer PTE, flusher TLB-oppføringen og starter den feilende instruksjonen på nytt. Prosessen merker ingenting.
@@ -516,13 +516,13 @@ MMU-en finner ikke en gyldig PTE og utløser en trap til kjernen. Kjernen sjekke
 **73. Hva er copy-on-write?**
 Ved `fork` kopieres ikke sidene; begge prosesser mapper de samme fysiske rammene read-only. Når en av dem skriver, utløses en page fault, kjernen kopierer siden til en ny ramme, gir skriveren skrivetilgang og lar den andre beholde originalen. Det gjør `fork` billig når barnet umiddelbart kaller `exec` (som kaster alt), og sparer minne så lenge sidene ikke endres.
 
-## Del 9 - Caching og virtuelt minne (74–80)
+## Del 9 - Caching og virtuelt minne (74-80)
 
 **74. Hva er prinsippet bak en cache, og hva er lokalitet?**
 En cache er en liten, rask lagring som holder en delmengde av dataene fra et større, tregere lager, basert på at programmer har lokalitet. **Temporær lokalitet**: nettopp brukte data brukes snart igjen (løkker, variabler). **Romlig lokalitet**: data nær hverandre brukes sammen (arrays, sekvensielle instruksjoner). Treffraten avgjør om cachen hjelper.
 
 **75. Hva er forskjellen på direct-mapped, set-associative og fully associative cache?**
-**Direct-mapped**: hver blokk har nøyaktig én plass, så indeksen bestemmer plasseringen - enkelt og billig, men konfliktmiss når to blokker mapper til samme plass. **Fully associative**: en blokk kan ligge hvor som helst - ingen konfliktmiss, men krever parallell søkning i alle veier (dyrt). **Set-associative**: $N$ veier per sett, kompromisset mellom de to; typisk 4–16 veier.
+**Direct-mapped**: hver blokk har nøyaktig én plass, så indeksen bestemmer plasseringen - enkelt og billig, men konfliktmiss når to blokker mapper til samme plass. **Fully associative**: en blokk kan ligge hvor som helst - ingen konfliktmiss, men krever parallell søkning i alle veier (dyrt). **Set-associative**: $N$ veier per sett, kompromisset mellom de to; typisk 4-16 veier.
 
 **76. Hvilke replacement-policyer finnes, og hvilke egenskaper har de?**
 **Optimal (MIN)** ofrer den som brukes lengst frem i tid - best, men krever fremtiden, så bare referanse. **LRU** ofrer den minst nylig brukte - nær optimal, men vanskelig å implementere eksakt; tilnærmes med clock/second-chance. **FIFO** ofrer den eldste - enkel, men kan ha Belady's anomaly. **Random** er enkelt og overraskende konkurransedyktig. For page replacement brukes ofte clock eller working-set-basert.
@@ -539,7 +539,7 @@ Med FIFO page replacement kan antall page faults **øke** når man gir prosessen
 **80. Hva er en minnemappet fil?**
 `mmap` mapper en fils sider inn i prosessens adresserom, så filen leses og skrives med vanlige minneoperasjoner i stedet for `read`/`write`. Sidene lastes lazy ved page fault, og delte mappinger (`MAP_SHARED`) skrives tilbake til filen ved eviction eller `msync`. Det gir rask tilgang, deling mellom prosesser og enkel strukturering av store filer, men feil ved tilgang gir SIGBUS/SIGSEGV i stedet for feilkoder.
 
-## Del 10 - Filsystemer (81–90)
+## Del 10 - Filsystemer (81-90)
 
 **81. Hva er de to viktigste designfaktorene for et filsystem?**
 **Ytelse** og **pålitelighet**, og de trekker i hverandre. Ytelse handler om antall I/O-er: blokkstørrelse (store blokker gir god sekvensiell throughput, men intern fragmentering), allokeringspolicy (kontinuerlig vs. spredt), caching/read-ahead og katalogstruktur. Pålitelighet handler om å overleve krasj når som helst: journaling eller copy-on-write, sjekksummer, atomiske metadataoppdateringer, write ordering og fsck - alt koster ekstra skrivinger.
@@ -571,7 +571,7 @@ Data overskrives aldri på stedet. En endring skriver nye blokker og oppdaterer 
 **90. Hva er VFS og page cache?**
 **VFS** (Virtual File System) er kjernens abstraksjonslag som gir ett felles grensesnitt (`open`, `read`, `write`, `readdir`) over ulike filsystemer (ext4, NTFS, NFS, tmpfs) via objekttypene superblock, inode, dentry og file. **Page cache** er kjernens cache av filsider i ledig RAM; lesinger treffer cachen, og skrivinger går til cachen og skrives tilbake asynkront (write-back). Den er avgjørende for ytelse og deles med minnemappede filer.
 
-## Del 11 - Lagringssystemer (91–94)
+## Del 11 - Lagringssystemer (91-94)
 
 **91. Hva består tilgangstiden til en harddisk av?**
 **Seek time** (flytte armen til riktig spor), **rotational latency** (vente på at sektoren roterer under hodet - i snitt en halv omdreining, $\frac{60}{2 \cdot \text{RPM}}$ sekunder) og **transfer time** (lese dataene). Seek og rotasjon dominerer, derfor er sekvensiell tilgang enormt mye billigere enn random, og derfor er blokkstørrelse og plassering så viktig.
@@ -585,7 +585,7 @@ Ved oppdatering av en stripe i RAID 4/5/6 må data og paritet skrives; avbrytes 
 **94. Hvordan fungerer flash/SSD, og hva er write amplification?**
 Flash kan leses og skrives i **sider**, men slettes bare i hele **erase blocks**. En **FTL** (Flash Translation Layer) mapper logiske blokker til fysiske og håndterer at en side må skrives til en ny plass fordi den ikke kan overskrives før blokken er slettet (out-of-place update). **Wear leveling** sprer skrivinger over blokkene fordi hver blokk tåler et begrenset antall sykluser. **Write amplification** er forholdet mellom fysisk skrevne bytes og logisk skrevne bytes - det øker når garbage collection må kopiere gyldige sider fra en blokk før den slettes. **TRIM** hjelper FTL å vite hvilke sider som er fri.
 
-## Del 12 - Sikkerhet (95–100)
+## Del 12 - Sikkerhet (95-100)
 
 **95. Hva er forskjellen på autentisering og autorisasjon?**
 **Autentisering** er å bevise hvem du er (passord, nøkkel, biometri, sertifikat). **Autorisasjon** er å avgjøre hva du har lov til å gjøre (rettigheter, ACL-er, capabilities). Autentisering kommer først; autorisasjon forutsetter en identitet.

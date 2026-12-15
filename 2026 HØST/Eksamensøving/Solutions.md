@@ -1,4 +1,4 @@
-# IDATT2202 – Solutions
+# IDATT2202 - Solutions
 
 **How to use this key.** Each part has two things: **Answer** (the factually correct response) and **Marking criteria** (what actually earns marks on the exam). The latter is often more important than the former, because the exam rewards *justification* and *precision*, not just the conclusion.
 
@@ -11,12 +11,12 @@
 
 ---
 
-## PART 1 – Foundations
+## PART 1 - Foundations
 
 ### 1.1 What an operating system is (`g1`)
 
 **Answer**
-1. **Abstraction:** the OS provides simpler models of the hardware – a file instead of disk sectors, a process instead of a CPU. **Multiplexing:** one physical resource is shared between many users, in time (CPU) or space (RAM). **Isolation:** a fault or malice in one program must not be able to affect others.
+1. **Abstraction:** the OS provides simpler models of the hardware - a file instead of disk sectors, a process instead of a CPU. **Multiplexing:** one physical resource is shared between many users, in time (CPU) or space (RAM). **Isolation:** a fault or malice in one program must not be able to affect others.
 2. Multiplexing. The printer is a shared resource that must be serialised.
 3. They pull in opposite directions because abstraction hides information that multiplexing needs. Example: the file abstraction hides block placement, but the disk scheduler needs exactly that block placement to reorder requests efficiently. Another example: a process sees a large contiguous address space (abstraction), but the kernel must multiplex it over physical frames (multiplexing), and that is precisely why we need page faults and a TLB.
 
@@ -27,7 +27,7 @@
 **Answer**
 1. An abstraction is a simplified model that shows only what is relevant to the user. It always hides something, because that is exactly what makes it simple.
 2. File (hides sectors, blocks and allocation), process (hides CPU registers and context switches), virtual memory (hides physical frames and page tables).
-3. The advantage is that the application becomes portable and simple. What it loses is control over performance and placement – which is why `O_DIRECT`, `mmap` and `posix_fadvise` exist as escape hatches in the abstraction.
+3. The advantage is that the application becomes portable and simple. What it loses is control over performance and placement - which is why `O_DIRECT`, `mmap` and `posix_fadvise` exist as escape hatches in the abstraction.
 
 **Marking criteria:** Marks for saying abstraction = simplification + hiding. Full marks require mentioning that hiding has a cost.
 
@@ -45,7 +45,7 @@
 **Answer**
 1. That one process cannot read or write another process's memory, and cannot use privileged instructions.
 2. Isolated: the process gets a segmentation fault or page fault, and only it dies. Not isolated: it corrupts its neighbour's data or crashes the whole system.
-3. Two costs: (a) every system call must cross the protection boundary, which costs two mode transfers; (b) IPC must copy data between address spaces instead of sharing a pointer. We pay them because the alternative – one buggy program taking down the whole machine – is unacceptable.
+3. Two costs: (a) every system call must cross the protection boundary, which costs two mode transfers; (b) IPC must copy data between address spaces instead of sharing a pointer. We pay them because the alternative - one buggy program taking down the whole machine - is unacceptable.
 
 **Marking criteria:** Marks for "a fault must not spread". Full marks require naming a concrete cost.
 
@@ -54,7 +54,7 @@
 **Answer**
 1. Virtualisation gives the illusion of a resource that does not exist physically, or that exists in smaller numbers. Multiplexing is the *mechanism* that shares the resource; virtualisation is the *illusion* the user sees.
 2. Memory is virtualised: the process sees 4 GB contiguous, but the physical frames are scattered and shared.
-3. Because the process does not merely get a share of the machine – it gets a *machine of its own*, with its own address space, its own registers and its own CPU time, without knowing it is shared.
+3. Because the process does not merely get a share of the machine - it gets a *machine of its own*, with its own address space, its own registers and its own CPU time, without knowing it is shared.
 
 **Marking criteria:** The distinction between multiplexing (mechanism) and virtualisation (illusion) is what earns full marks.
 
@@ -63,7 +63,7 @@
 **Answer**
 1. **Policy:** which thread should be chosen (for example "shortest job first"). **Mechanism:** how the switch is actually performed (save registers, switch stack, jump to the new PC).
 2. The mechanism is the context switch and the queue of ready threads. The policy is the comparison function that picks the next thread.
-3. Because you can change the policy without rewriting the mechanism. If they are fused, you must modify the kernel to change scheduling – which is exactly what `sched_setscheduler` and pluggable scheduler modules in Linux avoid.
+3. Because you can change the policy without rewriting the mechanism. If they are fused, you must modify the kernel to change scheduling - which is exactly what `sched_setscheduler` and pluggable scheduler modules in Linux avoid.
 
 **Marking criteria:** Marks for the definitions. Full marks require an example of what goes wrong when they are mixed.
 
@@ -101,9 +101,9 @@
 ### 1.10 Hardware concepts (`g10`)
 
 **Answer**
-1. Register (bytes, under 1 ns), L1 (32–64 KB, about 1 ns), L2 (256 KB–1 MB, about 4 ns), L3 (8–32 MB, about 15 ns), RAM (GB, about 100 ns), SSD (TB, about 100 µs), disk (TB, about 10 ms). Size and latency increase going down, cost per byte falls.
+1. Register (bytes, under 1 ns), L1 (32-64 KB, about 1 ns), L2 (256 KB-1 MB, about 4 ns), L3 (8-32 MB, about 15 ns), RAM (GB, about 100 ns), SSD (TB, about 100 µs), disk (TB, about 10 ms). Size and latency increase going down, cost per byte falls.
 2. Because "the cache" is a hierarchy with three levels that have wildly different latency. L1 and L3 differ by a factor of 15.
-3. Because it is physically impossible to build large memory that is as fast as registers – it would require every cell to have its own logic and its own wire. The hierarchy is a compromise that exploits locality.
+3. Because it is physically impossible to build large memory that is as fast as registers - it would require every cell to have its own logic and its own wire. The hierarchy is a compromise that exploits locality.
 
 **Marking criteria:** Marks for the right order of magnitude. Full marks require mentioning locality as the reason the hierarchy works.
 
@@ -111,7 +111,7 @@
 
 **Answer**
 1. The ISA is the contract between hardware and software: instruction set, registers, addressing modes, privilege levels and memory model. The microarchitecture is *how* the ISA is implemented (pipeline depth, cache size, out-of-order).
-2. Four examples: (a) I/O instructions (`in`/`out`) – otherwise a program could read others' data from disk; (b) `hlt` – otherwise a program could stop the CPU; (c) changing `CR3` – otherwise a program could switch address space; (d) `iret` – otherwise a program could put itself back into kernel mode.
+2. Four examples: (a) I/O instructions (`in`/`out`) - otherwise a program could read others' data from disk; (b) `hlt` - otherwise a program could stop the CPU; (c) changing `CR3` - otherwise a program could switch address space; (d) `iret` - otherwise a program could put itself back into kernel mode.
 3. Because enforcement must happen on every instruction, and only the hardware sees every instruction. An OS call would itself run in kernel mode and could not protect against itself.
 
 **Marking criteria:** Marks for the ISA/microarchitecture distinction. Full marks require a justification per privileged instruction.
@@ -121,20 +121,20 @@
 **Answer**
 1. The TCB is the set of all code and hardware that must be correct for the security guarantees to hold. It is a *set*, not a place, because it includes the kernel, firmware, hypervisor and any setuid programs.
 2. No. The browser is not part of the operating system's TCB, but it is part of the *user's* TCB when the user does an online banking transaction.
-3. A small TCB is easier to verify because there are fewer lines of code to reason about. It is still not enough, because the TCB must be *correct*, not merely small – a small TCB with one serious bug is worse than a large one without.
+3. A small TCB is easier to verify because there are fewer lines of code to reason about. It is still not enough, because the TCB must be *correct*, not merely small - a small TCB with one serious bug is worse than a large one without.
 
 **Marking criteria:** Marks for "a set, not a place". Full marks require saying that correctness and size are two separate properties.
 
 ---
 
-## PART 2 – The kernel abstraction
+## PART 2 - The kernel abstraction
 
 ### 2.1 The process concept (`k1`)
 
 **Answer**
 1. A process is a program in execution with its own address space, its own registers, its own stack and its own resources (files, signals). A program is a passive file on disk.
 2. Two processes. They share the program code (the text segment) if the OS uses sharing, but have their own address space, own stack, own heap and own file descriptors.
-3. It lacks *state* and *isolation*. A process is not just code running – it has a PCB with state, an address space and a place in the scheduling.
+3. It lacks *state* and *isolation*. A process is not just code running - it has a PCB with state, an address space and a place in the scheduling.
 
 **Marking criteria:** Marks for "program in execution". Full marks require mentioning the address space and the PCB.
 
@@ -143,7 +143,7 @@
 **Answer**
 1. Six fields: **PID** (identity), **state** (running/ready/blocked), **saved registers** (PC, SP, general registers), **address space** (pointer to the page table), **open files** (file descriptor table), **scheduling info** (priority, CPU time used).
 2. On a timer interrupt the general registers, PC and SP must be saved in the PCB. The state and the address space are already stored there.
-3. Because the PCB contains information the user must not be able to change – especially the address space and the state. If it lived in user space, a process could write itself to running or point its address space at another process's memory.
+3. Because the PCB contains information the user must not be able to change - especially the address space and the state. If it lived in user space, a process could write itself to running or point its address space at another process's memory.
 
 **Marking criteria:** Marks for at least four fields. Full marks require the justification for the placement in kernel space.
 
@@ -169,7 +169,7 @@
 
 **Answer**
 1. The CPU has at least two privilege levels: kernel mode (ring 0) with full access, and user mode (ring 3) with limited access.
-2. Only `printf("hi\n");` – it ends up in `write()`, which is a system call. The other three are pure user operations.
+2. Only `printf("hi\n");` - it ends up in `write()`, which is a system call. The other three are pure user operations.
 3. Because an uncontrolled transfer would let a program jump into kernel mode itself. The transfer must go through a trap table that only the kernel can change, so the user can only ask for *specific* services.
 
 **Marking criteria:** Marks for `printf`. Full marks require saying that the transfer must be controlled by the hardware.
@@ -188,7 +188,7 @@
 **Answer**
 1. A transfer between user mode and kernel mode, triggered by an interrupt, trap or exception.
 2. (a) interrupt, (b) trap, (c) exception, (d) interrupt.
-3. Because a half-finished transfer would leave the CPU in an undefined state – for example with the kernel stack pointer set but the return address not yet saved. An interrupt in the middle of the transfer could then corrupt the state.
+3. Because a half-finished transfer would leave the CPU in an undefined state - for example with the kernel stack pointer set but the return address not yet saved. An interrupt in the middle of the transfer could then corrupt the state.
 
 **Marking criteria:** Marks for correct classification of all four. Full marks require the atomicity justification.
 
@@ -224,7 +224,7 @@
 **Answer**
 1. An upcall is a call from the kernel into user code. A system call goes the other way: from user to kernel.
 2. The terminal sends `SIGWINCH` to the process group. The kernel delivers the signal, which interrupts the program and jumps to the handler. The handler reads the new size with `ioctl(TIOCGWINSZ)` and redraws.
-3. Because the kernel must interrupt user code at an arbitrary point and jump into it. That requires the kernel to set up a stack and a return address in user space, and to handle that the user can do almost anything in the handler – including making new system calls.
+3. Because the kernel must interrupt user code at an arbitrary point and jump into it. That requires the kernel to set up a stack and a return address in user space, and to handle that the user can do almost anything in the handler - including making new system calls.
 
 **Marking criteria:** Marks for the direction kernel → user. Full marks require mentioning that it is hard because the kernel must "trust" the user code it jumps into.
 
@@ -241,7 +241,7 @@
 
 **Answer**
 1. Because the user's stack cannot be trusted, and because the handler may need more space than is left on the user's stack.
-2. The kernel would write to an arbitrary address – potentially into another process or into the kernel itself.
+2. The kernel would write to an arbitrary address - potentially into another process or into the kernel itself.
 3. Because it gives an attacker control over where the kernel writes. It is not just a crash, it is an arbitrary write in kernel mode.
 
 **Marking criteria:** Marks for "the stack cannot be trusted". Full marks require the security angle.
@@ -269,7 +269,7 @@
 **Answer**
 1. The top half runs with interrupts disabled, does the most critical work and must be very short. The bottom half runs later with interrupts enabled, does heavier work and must be non-blocking.
 2. Top half: copy the packet into a queue and acknowledge the interrupt. Bottom half: parse the packet, check the checksum, deliver it to the right socket.
-3. Because the top half blocks *all* interrupts while it runs – if it is long, the system misses other events. The bottom half cannot block because it runs in a context where blocking would stop progress for the whole interrupt handling.
+3. Because the top half blocks *all* interrupts while it runs - if it is long, the system misses other events. The bottom half cannot block because it runs in a context where blocking would stop progress for the whole interrupt handling.
 
 **Marking criteria:** Marks for the distinction. Full marks require the justification for both requirements.
 
@@ -277,8 +277,8 @@
 
 **Answer**
 1. Linux: `fork()` copies the parent (with copy-on-write), then `execve()` replaces the program. Windows: `CreateProcess()` creates the process and reads the new program from disk in one operation.
-2. Because Linux separates *creation* from *program loading*. That gives great flexibility – you can change file descriptors, environment and signals between `fork()` and `execve()`. Windows merges them to avoid the extra copy.
-3. The advantage is that the shell can set up redirection and pipes between `fork()` and `execve()`. The disadvantage is that `fork()` copies a whole address space that `execve()` immediately throws away – which is why `posix_spawn()` and `vfork()` exist.
+2. Because Linux separates *creation* from *program loading*. That gives great flexibility - you can change file descriptors, environment and signals between `fork()` and `execve()`. Windows merges them to avoid the extra copy.
+3. The advantage is that the shell can set up redirection and pipes between `fork()` and `execve()`. The disadvantage is that `fork()` copies a whole address space that `execve()` immediately throws away - which is why `posix_spawn()` and `vfork()` exist.
 
 **Marking criteria:** Marks for `fork` copying and `CreateProcess` reading from disk. Full marks require mentioning the flexibility between `fork` and `execve`.
 
@@ -287,14 +287,14 @@
 **Answer**
 1. Firmware (BIOS/UEFI) → bootloader (GRUB) → the kernel is loaded and initialised → the kernel starts `init` (or `systemd`) as PID 1.
 2. The bootloader. It runs before the kernel and before any protection is established, so a compromised bootloader can modify the kernel without anything detecting it.
-3. Because an attacker with physical access can replace the bootloader or boot from their own medium. Secure Boot helps, but requires the keys to be protected – and they are on the same machine.
+3. Because an attacker with physical access can replace the bootloader or boot from their own medium. Secure Boot helps, but requires the keys to be protected - and they are on the same machine.
 
 **Marking criteria:** Marks for the correct order. Full marks require pointing to the bootloader as the weak point.
 
 ### 2.19 Virtual machines (`k19`)
 
 **Answer**
-1. Trap-and-emulate means the hypervisor lets the guest execute ordinary instructions directly, but catches sensitive instructions and emulates them. The problem is instructions that *read* privileged state without faulting, for example `popf` on x86 – the guest can then see that it is not privileged.
+1. Trap-and-emulate means the hypervisor lets the guest execute ordinary instructions directly, but catches sensitive instructions and emulates them. The problem is instructions that *read* privileged state without faulting, for example `popf` on x86 - the guest can then see that it is not privileged.
 2. VT-x introduces a separate "root mode" for the hypervisor and a VMCS structure, so the guest can execute privileged instructions without the hypervisor having to emulate them. EPT gives the guest its own second-level address translation.
 3. Because both are an event going from a lower level to a higher one: the hardware notifies the CPU, and the hypervisor notifies the VM player. Both are asynchronous and require the receiver to have a handler ready.
 
@@ -302,14 +302,14 @@
 
 ---
 
-## PART 3 – The programming interface
+## PART 3 - The programming interface
 
 ### 3.1 System call API (`p1`)
 
 **Answer**
 1. A system call is a trap into the kernel. A library function is ordinary user code that *may* call system calls, but need not.
 2. No. `printf()` is a library function that buffers and eventually calls `write()`.
-3. Because it hides how many mode transfers actually happen. `printf` in a loop can give thousands of `write` calls if you do not buffer, or one if you do – and that is not visible in the source.
+3. Because it hides how many mode transfers actually happen. `printf` in a loop can give thousands of `write` calls if you do not buffer, or one if you do - and that is not visible in the source.
 
 **Marking criteria:** Marks for the distinction. Full marks require naming `write` as the underlying call.
 
@@ -360,7 +360,7 @@
 
 **Answer**
 1. `execve()` replaces text, data, heap and stack with the new program. What is preserved is the PID, open file descriptors (unless marked close-on-exec), environment variables and signal settings.
-2. Because the process's address space has been replaced – there is no code left to return to. On failure it returns `-1`, and then it is important to call `exit()` in the child.
+2. Because the process's address space has been replaced - there is no code left to return to. On failure it returns `-1`, and then it is important to call `exit()` in the child.
 3. They are preserved, which is useful because the shell can set up redirection before `execve()` and let the program inherit it.
 
 **Marking criteria:** Marks for "replaces the address space". Full marks require mentioning that file descriptors are preserved.
@@ -420,7 +420,7 @@
        return 0;
    }
    ```
-3. Because `read()` can return fewer bytes than you asked for – at EOF, on a signal, or on a pipe. Without the count you do not know how much of the buffer is valid.
+3. Because `read()` can return fewer bytes than you asked for - at EOF, on a signal, or on a pipe. Without the count you do not know how much of the buffer is valid.
 
 **Marking criteria:** Marks for the right system calls. Full marks require checking the return value from `read`.
 
@@ -541,7 +541,7 @@
 **Answer**
 1. **Pipe:** byte stream, one-way, requires kinship. **Socket:** byte stream or datagram, also over a network. **Shared memory:** fastest, but requires its own synchronisation. **Message queue:** structured messages with priority. **Signal:** asynchronous notification, no data.
 2. Shared memory, because it avoids copying. 1 GB through a pipe would require 1 GB of copying in each direction.
-3. Because shared memory has no built-in synchronisation – you must use a mutex or semaphore yourself to know when the data is ready. A pipe gives the synchronisation for free through blocking.
+3. Because shared memory has no built-in synchronisation - you must use a mutex or semaphore yourself to know when the data is ready. A pipe gives the synchronisation for free through blocking.
 
 **Marking criteria:** Marks for choosing shared memory. Full marks require mentioning the synchronisation cost.
 
@@ -549,7 +549,7 @@
 
 **Answer**
 1. Two mode transfers, one or two copies, and a TLB effect.
-2. Function call: a jump and a stack frame, about 1–5 ns. System call: two mode transfers, about 100–1000 ns. IPC: two system calls plus copying, about 1–10 µs.
+2. Function call: a jump and a stack frame, about 1-5 ns. System call: two mode transfers, about 100-1000 ns. IPC: two system calls plus copying, about 1-10 µs.
 3. Because threads share the address space and therefore avoid both the mode transfer and the copying. They can share a pointer directly.
 
 **Marking criteria:** Marks for copying and mode transfer. Full marks require putting numbers on the ratio.
@@ -638,20 +638,20 @@
        return 0;
    }
    ```
-3. Because `atoi()` does not detect errors – it returns 0 both for `"0"` and for `"abc"`, and does not set `errno`. Use `strtol()` and check `endptr`.
+3. Because `atoi()` does not detect errors - it returns 0 both for `"0"` and for `"abc"`, and does not set `errno`. Use `strtol()` and check `endptr`.
 
 **Marking criteria:** Marks for `argc`/`argv`. Full marks require mentioning the `atoi` problem.
 
 ---
 
-## PART 4 – Threads and concurrency
+## PART 4 - Threads and concurrency
 
 ### 4.1 Why threads (`t1`)
 
 **Answer**
 1. Because a process is a heavy unit: its own address space, its own PCB, an expensive context switch. Threads give concurrency inside the same address space, with cheap creation and cheap switching.
 2. (a) A server handling many clients, (b) an application that wants to use several cores on the same data, (c) a GUI application that wants to keep the interface responsive while it works.
-3. Because a thread does not run faster than a process – it has the same instructions and the same CPU. What is cheaper is the *creation* and the *switch*, not the execution itself.
+3. Because a thread does not run faster than a process - it has the same instructions and the same CPU. What is cheaper is the *creation* and the *switch*, not the execution itself.
 
 **Marking criteria:** Marks for "cheaper to create". Full marks require specifying that it is the overhead and not the runtime that differs.
 
@@ -674,7 +674,7 @@
    | Signals (handlers) | Program counter |
    | Working directory | Scheduling state |
 2. A race condition. The result depends on the interleaving, and updates can be lost.
-3. Because the shared heap is what makes communication free – and therefore also what lets two threads write to the same memory without anything stopping them.
+3. Because the shared heap is what makes communication free - and therefore also what lets two threads write to the same memory without anything stopping them.
 
 **Marking criteria:** Marks for the correct table. Full marks require the link between sharing and race conditions.
 
@@ -682,7 +682,7 @@
 
 **Answer**
 1. PC, stack pointer, registers, priority and state. It is needed because each thread has its own execution state that must be saved and restored.
-2. Only the registers, PC and SP – the address space is the same and need not be switched.
+2. Only the registers, PC and SP - the address space is the same and need not be switched.
 3. Because the address space is not switched, so you avoid switching the page table and flushing the TLB. It is precisely the TLB flush that makes process switches expensive.
 
 **Marking criteria:** Marks for the address space not being switched. Full marks require the TLB link.
@@ -745,7 +745,7 @@
 
 **Answer**
 1. It marks the thread as detached, so its resources are released automatically when it exits.
-2. When you do not need the return value and do not want to wait – for example a server that starts a thread per connection.
+2. When you do not need the return value and do not want to wait - for example a server that starts a thread per connection.
 3. The TCB and the stack. The thread is dead, but the resources are not released.
 
 **Marking criteria:** Marks for "releases automatically". Full marks require saying what leaks.
@@ -773,7 +773,7 @@
 **Answer**
 1. **User-level threads:** the library schedules, the kernel sees one process. **Kernel threads:** the kernel schedules each thread. **Many-to-many:** many user threads on fewer kernel threads.
 2. The whole process blocks, because the kernel sees only one kernel thread and blocks it.
-3. Because you must handle that a user thread blocks in a system call, that a kernel thread gets preempted, and that the number of user threads changes dynamically – all while preserving the threads' identity.
+3. Because you must handle that a user thread blocks in a system call, that a kernel thread gets preempted, and that the number of user threads changes dynamically - all while preserving the threads' identity.
 
 **Marking criteria:** Marks for the whole process blocking. Full marks require mentioning that the kernel does not see the user threads.
 
@@ -790,7 +790,7 @@
 
 **Answer**
 1. The thread voluntarily gives up the CPU so the scheduler can pick another.
-2. Because cooperative threading *requires* the thread to give up the CPU – without `yield` it never happens. In a preemptive model it happens anyway.
+2. Because cooperative threading *requires* the thread to give up the CPU - without `yield` it never happens. In a preemptive model it happens anyway.
 3. Because the scheduler may pick the same thread again if it has the highest priority or is the only ready one.
 
 **Marking criteria:** Marks for "gives up the CPU". Full marks require saying that it is not a guarantee.
@@ -842,7 +842,7 @@
 
 ---
 
-## PART 5 – Synchronisation
+## PART 5 - Synchronisation
 
 ### 5.1 Race condition (`s1`)
 
@@ -857,7 +857,7 @@
 
 **Answer**
 1. Code that accesses a shared resource and must run by at most one thread at a time. The structure is entry (wait), critical (work), exit (release), remainder.
-2. Only `sum = sum + local;` – the summation of 1 to 1000 is done in a local variable outside.
+2. Only `sum = sum + local;` - the summation of 1 to 1000 is done in a local variable outside.
 3. Because a large critical section serialises the threads and removes the whole point of concurrency. Performance becomes like sequential execution, but with lock overhead on top.
 
 **Marking criteria:** Marks for identifying the minimal section. Full marks require saying that a large section kills parallelism.
@@ -867,7 +867,7 @@
 **Answer**
 1. **Mutual exclusion:** at most one thread in the critical section. **Progress:** if the section is free and someone wants in, one must get in. **Bounded waiting:** no thread may wait indefinitely while others get in ahead of it.
 2. Bounded waiting.
-3. Because mutual exclusion can be achieved by letting one thread hold the lock forever – that gives no race condition, but also no progress.
+3. Because mutual exclusion can be achieved by letting one thread hold the lock forever - that gives no race condition, but also no progress.
 
 **Marking criteria:** Marks for all three. Full marks require showing that mutual exclusion alone is insufficient.
 
@@ -903,7 +903,7 @@
 
 **Answer**
 1. Waiting by spinning in a loop instead of sleeping.
-2. On several cores the holder can actually run on another core, so the spinning is short. On one core the waiter spins while the holder does not get the CPU – so it spins forever.
+2. On several cores the holder can actually run on another core, so the spinning is short. On one core the waiter spins while the holder does not get the CPU - so it spins forever.
 3. A low-priority thread that spins can prevent a higher-priority thread from getting the CPU, so the lock holder never gets to run. That is a form of priority inversion.
 
 **Marking criteria:** Marks for the single-core problem. Full marks require the link to priority inversion.
@@ -922,7 +922,7 @@
 **Answer**
 1. A mutual exclusion lock with ownership: the one that locks is the only one that can unlock.
 2. Because ownership is exactly what makes it a mutex. Without ownership it is a binary semaphore.
-3. A mutex has ownership and can therefore detect misuse (unlocking by the wrong thread, recursive locking). A binary semaphore has no ownership and can be released by anyone – that is useful for signalling but dangerous for mutual exclusion.
+3. A mutex has ownership and can therefore detect misuse (unlocking by the wrong thread, recursive locking). A binary semaphore has no ownership and can be released by anyone - that is useful for signalling but dangerous for mutual exclusion.
 
 **Marking criteria:** Marks for ownership. Full marks require the distinction from a binary semaphore.
 
@@ -950,7 +950,7 @@
 ### 5.10 Condition variable (`s10`)
 
 **Answer**
-1. A wait object for a predicate becoming true. It must be used with a mutex because the predicate is shared state – without a mutex the predicate can change between the check and the `wait`.
+1. A wait object for a predicate becoming true. It must be used with a mutex because the predicate is shared state - without a mutex the predicate can change between the check and the `wait`.
 2. Without a mutex there is a race between checking the predicate and going to sleep, which gives a lost wakeup.
 3. Because a CV remembers nothing. A signal to a CV with no waiting threads is lost. A semaphore remembers it in the counter.
 
@@ -984,7 +984,7 @@
 
 **Answer**
 1. A signal sent in the window between the thread checking the predicate and going to sleep, and which is therefore lost.
-2. Without a mutex: thread A checks `!ready` (true), gets preempted. Thread B sets `ready = 1` and signals. No one is waiting, so the signal is lost. Thread A continues and sleeps – forever.
+2. Without a mutex: thread A checks `!ready` (true), gets preempted. Thread B sets `ready = 1` and signals. No one is waiting, so the signal is lost. Thread A continues and sleeps - forever.
 3. The mutex makes check-and-sleep atomic with respect to signalling, because the signaller must take the same mutex to change the predicate. The order must be `lock`, then `while (!pred) wait`, because `wait` releases the mutex atomically with going to sleep.
 
 **Marking criteria:** Marks for the window. Full marks require showing how the mutex closes it.
@@ -1075,7 +1075,7 @@
        }
    }
    ```
-3. `sem_wait(&empty)` must come first because it waits for space. If you swap them, the producer takes the mutex and waits for space while holding the mutex – then the consumer can never take the mutex to free space, and it deadlocks.
+3. `sem_wait(&empty)` must come first because it waits for space. If you swap them, the producer takes the mutex and waits for space while holding the mutex - then the consumer can never take the mutex to free space, and it deadlocks.
 
 **Marking criteria:** Marks for two semaphores plus a mutex. Full marks require explaining why the order of `sem_wait` is critical.
 
@@ -1123,13 +1123,13 @@
    counter += local;
    pthread_mutex_unlock(&lock);
    ```
-3. Because the result is correct in both cases – it is just slower. The threads are serialised unnecessarily, so you get no parallelism.
+3. Because the result is correct in both cases - it is just slower. The threads are serialised unnecessarily, so you get no parallelism.
 
 **Marking criteria:** Marks for moving the work out. Full marks require saying that it is a performance bug and not a correctness bug.
 
 ---
 
-## PART 6 – Multi-object, performance and deadlock
+## PART 6 - Multi-object, performance and deadlock
 
 ### 6.1 Lock contention (`a1`)
 
@@ -1179,7 +1179,7 @@
 ### 6.6 Lock ordering and hierarchy (`a6`)
 
 **Answer**
-1. All threads take locks in the same global order. It works because it makes circular waiting impossible – you cannot have a cycle if all edges go in increasing order.
+1. All threads take locks in the same global order. It works because it makes circular waiting impossible - you cannot have a cycle if all edges go in increasing order.
 2. Thread 1 takes A then B. Thread 2 takes B then A. Thread 1 holds A and waits for B, thread 2 holds B and waits for A. Fix: let both take A before B.
 3. Because it requires all developers to know and follow the order, including in libraries they do not own. Nothing enforces it at runtime.
 
@@ -1234,7 +1234,7 @@
 
 **Answer**
 1. Refusing a request that would lead to an unsafe state. Banker's requires each process to declare its maximum need in advance.
-2. Because it is not enough that the resources exist now – they must also be enough for everyone to complete in some order. If the state is unsafe, a later request can lock the system.
+2. Because it is not enough that the resources exist now - they must also be enough for everyone to complete in some order. If the state is unsafe, a later request can lock the system.
 3. Because it requires advance knowledge of the maximum need, which is rarely known. And because it is conservative: it refuses requests that would have worked out.
 
 **Marking criteria:** Marks for "unsafe state". Full marks require saying that advance knowledge is the precondition.
@@ -1252,7 +1252,7 @@
 
 **Answer**
 1. A state in which there is at least one sequence in which all processes can complete.
-2. Because an unsafe state is not a deadlock – it is only a state in which deadlock *can* arise if everyone makes their worst choice. A deadlock is an unsafe state in which it has already happened.
+2. Because an unsafe state is not a deadlock - it is only a state in which deadlock *can* arise if everyone makes their worst choice. A deadlock is an unsafe state in which it has already happened.
 3. Because it is the only way to guarantee that deadlock never arises without knowing the future. The price is that some requests are refused unnecessarily.
 
 **Marking criteria:** Marks for "a sequence exists". Full marks require the distinction from deadlock.
@@ -1261,7 +1261,7 @@
 
 **Answer**
 1. **Starvation:** a process never gets the resource, but the system makes progress. **Livelock:** the processes change state all the time without anyone making real progress. **Deadlock:** no one changes state, everyone waits.
-2. Two threads that both detect a conflict, both give up the lock, and both try again at the same time – forever.
+2. Two threads that both detect a conflict, both give up the lock, and both try again at the same time - forever.
 3. Because the CPU is busy and the system looks active. A deadlock is visible as zero CPU usage; a livelock looks like work.
 
 **Marking criteria:** Marks for the distinction. Full marks require saying that livelock is harder to detect.
@@ -1288,7 +1288,7 @@
    sem_post(&semC);
    sem_post(&semP);
 
-   /* Consumer – same order */
+   /* Consumer - same order */
    sem_wait(&semP);
    sem_wait(&semC);
    /* critical section */
@@ -1301,7 +1301,7 @@
 
 ---
 
-## PART 7 – Scheduling
+## PART 7 - Scheduling
 
 ### 7.1 Scheduler and dispatcher (`c1`)
 
@@ -1346,7 +1346,7 @@
 2. Jobs 100, 5, 5, 5:
    - FIFO: response 0, 100, 105, 110 → average **78.75**.
    - SJF: response 0, 5, 10, 15 → average **7.5**.
-3. Because swapping two jobs so that the short one comes first always reduces the sum of waiting times. But the job length is not known in practice – which is why we use MLFQ, which approximates it by demoting jobs that use a lot of CPU.
+3. Because swapping two jobs so that the short one comes first always reduces the sum of waiting times. But the job length is not known in practice - which is why we use MLFQ, which approximates it by demoting jobs that use a lot of CPU.
 
 **Marking criteria:** Marks for both computations. Full marks require saying that SJF is optimal *and* not directly implementable.
 
@@ -1367,15 +1367,15 @@
 
    | Time | Job | Note |
    |---|---|---|
-   | 0–2 | J1 | 18 left |
-   | 2–3 | J2 | done |
-   | 3–5 | J3 | 3 left |
-   | 5–7 | J4 | done |
-   | 7–9 | J1 | 16 left |
-   | 9–11 | J3 | 1 left |
-   | 11–13 | J1 | 14 left |
-   | 13–14 | J3 | done |
-   | 14–28 | J1 | done |
+   | 0-2 | J1 | 18 left |
+   | 2-3 | J2 | done |
+   | 3-5 | J3 | 3 left |
+   | 5-7 | J4 | done |
+   | 7-9 | J1 | 16 left |
+   | 9-11 | J3 | 1 left |
+   | 11-13 | J1 | 14 left |
+   | 13-14 | J3 | done |
+   | 14-28 | J1 | done |
 
    - Response: J1=0, J2=2, J3=3, J4=5 → average **2.5**.
    - Turnaround: J1=28, J2=3, J3=14, J4=7 → sum 52 → average **13**.
@@ -1389,7 +1389,7 @@
 **Answer**
 1. As the quantum increases, overhead falls and response gets worse.
 2. Quantum → infinity: RR becomes FIFO. Quantum → zero: overhead dominates completely, and the system spends all its time on context switches.
-3. The optimal quantum is where the context switch cost is small relative to the quantum, while the quantum is small enough that interactive jobs get a response. Typically 1–100 ms.
+3. The optimal quantum is where the context switch cost is small relative to the quantum, while the quantum is small enough that interactive jobs get a response. Typically 1-100 ms.
 
 **Marking criteria:** Marks for both directions. Full marks require mentioning the upper and lower bound.
 
@@ -1406,7 +1406,7 @@
 
 **Answer**
 1. Several queues with different priorities. New jobs start at the top. If a job uses the whole quantum it is moved down. If it gives up the CPU it stays. Aging moves jobs up.
-2. Because an interactive job that gives up the CPU before the quantum is used is not punished – it stays in its queue. Only CPU-heavy jobs are demoted.
+2. Because an interactive job that gives up the CPU before the quantum is used is not punished - it stays in its queue. Only CPU-heavy jobs are demoted.
 3. Because it demotes jobs that use a lot of CPU and therefore behave like long jobs, and lets short jobs stay at the top. It is an empirical approximation to SJF.
 
 **Marking criteria:** Marks for demotion and aging. Full marks require the SJF link.
@@ -1446,13 +1446,13 @@
 
    | Time | Job | Note |
    |---|---|---|
-   | 0–5 | J1 | 15 left |
-   | 5–6 | J2 | done |
-   | 6–11 | J3 | done |
-   | 11–13 | J4 | done |
-   | 13–18 | J1 | 10 left |
-   | 18–23 | J1 | 5 left |
-   | 23–28 | J1 | done |
+   | 0-5 | J1 | 15 left |
+   | 5-6 | J2 | done |
+   | 6-11 | J3 | done |
+   | 11-13 | J4 | done |
+   | 13-18 | J1 | 10 left |
+   | 18-23 | J1 | 5 left |
+   | 23-28 | J1 | done |
 
    - Response: 0, 5, 6, 11 → average **5.5**.
    - Turnaround: 28, 6, 11, 13 → sum 58 → average **14.5**.
@@ -1463,7 +1463,7 @@
 
 ---
 
-## PART 8 – Address translation
+## PART 8 - Address translation
 
 ### 8.1 Virtual and physical address (`m1`)
 
@@ -1524,7 +1524,7 @@
 **Answer**
 1. Virtual and physical memory are divided into equal-sized pages and frames. A page can lie in an arbitrary frame.
 2. Because the page table maps each page to a frame, regardless of placement.
-3. Because paging eliminates external fragmentation (all frames are the same size), but a page that is not full uses a whole frame – that is internal fragmentation.
+3. Because paging eliminates external fragmentation (all frames are the same size), but a page that is not full uses a whole frame - that is internal fragmentation.
 
 **Marking criteria:** Marks for "equal-sized". Full marks require the external/internal fragmentation distinction.
 
@@ -1532,7 +1532,7 @@
 
 **Answer**
 1. A page is the virtual unit, a frame the physical one.
-2. Because the offset must be the same in both – otherwise you would have to recompute the offset, and the whole point of simple translation disappears.
+2. Because the offset must be the same in both - otherwise you would have to recompute the offset, and the whole point of simple translation disappears.
 3. Because the offset can then be extracted with a bitmask instead of a division.
 
 **Marking criteria:** Marks for "same size". Full marks require the offset justification.
@@ -1569,7 +1569,7 @@
 **Answer**
 1. The VPN is split into pieces, one per level. Each level points to the next level's table, and the last level gives the PFN.
 2. Because you only allocate second-level tables for the regions actually in use. A single-level table must cover the whole address space.
-3. Because each lookup now requires several memory accesses – one per level.
+3. Because each lookup now requires several memory accesses - one per level.
 
 **Marking criteria:** Marks for the space saving. Full marks require mentioning that the lookup becomes more expensive.
 
@@ -1587,7 +1587,7 @@
 **Answer**
 1. One entry per physical frame, with which process and which virtual page lies there.
 2. Because the size depends on physical memory, not on the number of processes or the address space size.
-3. Because you must search the table to find the right entry – there is no direct index from the VPN.
+3. Because you must search the table to find the right entry - there is no direct index from the VPN.
 
 **Marking criteria:** Marks for "one per frame". Full marks require saying that the lookup becomes a search.
 
@@ -1603,7 +1603,7 @@
 ### 8.16 TLB flush on switch (`m16`)
 
 **Answer**
-1. Because the entries are process-specific – a VPN from process A points to a different frame than the same VPN in process B.
+1. Because the entries are process-specific - a VPN from process A points to a different frame than the same VPN in process B.
 2. An ASID is a process identifier stored with the TLB entry, so you can have entries from several processes at once.
 3. Because you must flush the whole TLB, and then get a period with many TLB misses until it is warmed up again.
 
@@ -1614,7 +1614,7 @@
 **Answer**
 1. (a) The MMU finds present bit = 0, (b) exception, (c) the kernel finds a free frame or evicts a page, (d) fetches the page from disk, (e) updates the PTE, (f) re-executes the instruction.
 2. Then the kernel sends `SIGSEGV` to the process, which dies.
-3. Because the instruction was not completed – it failed midway. The kernel must resume it from the beginning.
+3. Because the instruction was not completed - it failed midway. The kernel must resume it from the beginning.
 
 **Marking criteria:** Marks for all the steps. Full marks require saying that the instruction is re-executed.
 
@@ -1683,7 +1683,7 @@
 
 ---
 
-## PART 9 – Caching and virtual memory
+## PART 9 - Caching and virtual memory
 
 ### 9.1 The cache principle (`v1`)
 
@@ -1718,7 +1718,7 @@
 ### 9.4 The memory hierarchy (`v4`)
 
 **Answer**
-1. Register (bytes, <1 ns), L1 (32–64 KB, ~1 ns), L2 (256 KB–1 MB, ~4 ns), L3 (8–32 MB, ~15 ns), RAM (GB, ~100 ns), SSD (TB, ~100 µs), disk (TB, ~10 ms).
+1. Register (bytes, <1 ns), L1 (32-64 KB, ~1 ns), L2 (256 KB-1 MB, ~4 ns), L3 (8-32 MB, ~15 ns), RAM (GB, ~100 ns), SSD (TB, ~100 µs), disk (TB, ~10 ms).
 2. Because most accesses hit the small and fast level, and only a few go all the way down.
 3. Because a higher hit rate requires more space, which requires slower technology. You cannot have both.
 
@@ -1764,7 +1764,7 @@
 
 **Answer**
 1. A block can lie anywhere, and the tag is compared with all lines in parallel.
-2. Because the TLB is small (32–512 entries), so parallel comparison is manageable. L1 is larger and must be faster.
+2. Because the TLB is small (32-512 entries), so parallel comparison is manageable. L1 is larger and must be faster.
 3. Because you must compare with all lines at once, which requires a large comparator bank.
 
 **Marking criteria:** Marks for "anywhere". Full marks require saying that the search is expensive.
@@ -1791,7 +1791,7 @@
 
 **Answer**
 1. That FIFO can get *more* page faults when the number of frames increases.
-2. Because FIFO is not a stack algorithm – the set of pages in memory with $n$ frames is not a subset of the set with $n+1$ frames. LRU is a stack algorithm and therefore cannot be hit.
+2. Because FIFO is not a stack algorithm - the set of pages in memory with $n$ frames is not a subset of the set with $n+1$ frames. LRU is a stack algorithm and therefore cannot be hit.
 3. That more cache is not always better, and that you cannot assume monotonic performance when sizing.
 
 **Marking criteria:** Marks for the definition. Full marks require saying that LRU is not hit.
@@ -1810,7 +1810,7 @@
 **Answer**
 1. Write-through writes to the level below immediately. Write-back writes only when the line is evicted.
 2. Write-back, because it must know whether the line has been changed since it was fetched.
-3. Because write-back coalesces several writes to the same line, but the data lies only in the cache – on a power failure it is lost.
+3. Because write-back coalesces several writes to the same line, but the data lies only in the cache - on a power failure it is lost.
 
 **Marking criteria:** Marks for the distinction. Full marks require the dirty bit link.
 
@@ -1850,8 +1850,8 @@
    **MIN (optimal):**
    | Ref | Frames | Fault? |
    |---|---|---|
-   | A | A, –, – | yes |
-   | B | A, B, – | yes |
+   | A | A, -, - | yes |
+   | B | A, B, - | yes |
    | C | A, B, C | yes |
    | A | A, B, C | no |
    | D | A, B, D (C evicted, used furthest away) | yes |
@@ -1867,8 +1867,8 @@
    **FIFO:**
    | Ref | Frames | Fault? |
    |---|---|---|
-   | A | A, –, – | yes |
-   | B | A, B, – | yes |
+   | A | A, -, - | yes |
+   | B | A, B, - | yes |
    | C | A, B, C | yes |
    | A | A, B, C | no |
    | D | B, C, D (A evicted) | yes |
@@ -1884,8 +1884,8 @@
    **LRU:**
    | Ref | Frames | Fault? |
    |---|---|---|
-   | A | A, –, – | yes |
-   | B | A, B, – | yes |
+   | A | A, -, - | yes |
+   | B | A, B, - | yes |
    | C | A, B, C | yes |
    | A | A, B, C | no |
    | D | B, C, D (A evicted) | yes |
@@ -1906,7 +1906,7 @@
 
 **Answer**
 1. `mmap()` maps a file into the address space, so reading and writing happen via ordinary memory accesses.
-2. Because you avoid a system call per read – the page is fetched on a page fault and stays in the page cache.
+2. Because you avoid a system call per read - the page is fetched on a page fault and stays in the page cache.
 3. Because every page fault costs a disk access. For sequential reading, `read()` with large buffers is often just as fast, and `mmap` gives more page faults.
 
 **Marking criteria:** Marks for "maps the file in". Full marks require saying that it is not always faster.
@@ -1931,13 +1931,13 @@
 
 ---
 
-## PART 10 – Storage and file systems
+## PART 10 - Storage and file systems
 
 ### 10.1 Persistence (`f1`)
 
 **Answer**
 1. That data survives the loss of power. It is hard because writes can be interrupted midway, and because several writes must happen in the right order.
-2. Because RAM is volatile – it loses its contents without power.
+2. Because RAM is volatile - it loses its contents without power.
 3. Because a crash between two writes can leave the structure inconsistent. If you write the inode first and the data afterwards, the inode can point at garbage.
 
 **Marking criteria:** Marks for "survives power loss". Full marks require the ordering problem.
@@ -1947,14 +1947,14 @@
 **Answer**
 1. **Seek:** move the head to the right track. **Rotational delay:** wait for the right sector to come under the head. **Transfer:** move the data.
 2. 7200 RPM = 120 revolutions per second. One revolution takes 1/120 s ≈ 8.33 ms. The average rotational delay is half, so **≈ 4.17 ms**.
-3. Because seek is mechanical movement of the whole arm, typically 5–15 ms, while transferring one block is under 0.1 ms.
+3. Because seek is mechanical movement of the whole arm, typically 5-15 ms, while transferring one block is under 0.1 ms.
 
 **Marking criteria:** Marks for 4.17 ms. Full marks require saying that seek dominates.
 
 ### 10.3 SSD and flash (`f3`)
 
 **Answer**
-1. An erase block is the smallest unit that can be erased, typically 128–512 KB. Flash can only write to empty cells, so you must erase a whole block to rewrite.
+1. An erase block is the smallest unit that can be erased, typically 128-512 KB. Flash can only write to empty cells, so you must erase a whole block to rewrite.
 2. That a small logical write causes a whole erase block to be read, modified and rewritten.
 3. Because each block has a limited number of write cycles. Wear levelling spreads the writes over all blocks so that none wears out first.
 
@@ -1982,7 +1982,7 @@
 
 **Answer**
 1. A file is a named byte sequence. A directory maps names to files.
-2. Because the file system must not interpret the contents – that is the application's job. It makes the file system general.
+2. Because the file system must not interpret the contents - that is the application's job. It makes the file system general.
 3. Because it lets all applications use the same API, regardless of whether the content is text, an image or a database.
 
 **Marking criteria:** Marks for "byte sequence". Full marks require saying that the file system does not interpret.
@@ -2012,7 +2012,7 @@
 
 **Answer**
 1. Owner, group, rights, size, timestamps, link count and block pointers. Not the name.
-2. Because the name is a property of the *directory*, not of the file. That is precisely why hard links work – several names for the same inode.
+2. Because the name is a property of the *directory*, not of the file. That is precisely why hard links work - several names for the same inode.
 3. Because the inode number is an internal detail. The user should deal with names, not inode numbers.
 
 **Marking criteria:** Marks for the name not being in the inode. Full marks require the hard link link.
@@ -2121,7 +2121,7 @@
 **Answer**
 1. A tool that walks the file system and repairs inconsistencies.
 2. Because it must read the whole file system, and on a large file system that means millions of accesses.
-3. Because a crash-consistent file system does not need fsck – it is always in a valid state. fsck is an emergency solution for file systems that are not.
+3. Because a crash-consistent file system does not need fsck - it is always in a valid state. fsck is an emergency solution for file systems that are not.
 
 **Marking criteria:** Marks for "repairs". Full marks require saying that fsck is a sign of missing crash consistency.
 
@@ -2189,7 +2189,7 @@
 
 ---
 
-## PART 11 – Security
+## PART 11 - Security
 
 ### 11.1 Threat model (`x1`)
 
@@ -2268,7 +2268,7 @@
 **Answer**
 1. Data is written past the buffer and overwrites heap metadata or neighbouring data.
 2. The attacker can corrupt the allocator so that a later `malloc` returns a pointer to an arbitrary address.
-3. Because the heap has no return addresses, so you must find another route to control – typically through the allocator or through a function pointer in an object.
+3. Because the heap has no return addresses, so you must find another route to control - typically through the allocator or through a function pointer in an object.
 
 **Marking criteria:** Marks for metadata. Full marks require saying that it is harder than the stack.
 
@@ -2325,7 +2325,7 @@
 **Answer**
 1. Symmetric uses one shared key for both encryption and decryption. Asymmetric uses a public and a private key pair.
 2. Because asymmetric is used to agree on a symmetric session key, which is then used for all the data.
-3. Because asymmetric crypto is 100–1000 times slower. It is only practical for small amounts of data.
+3. Because asymmetric crypto is 100-1000 times slower. It is only practical for small amounts of data.
 
 **Marking criteria:** Marks for the distinction. Full marks require saying that TLS uses both and why.
 
@@ -2333,7 +2333,7 @@
 
 **Answer**
 1. **Hash:** a one-way function without a key. **MAC:** a hash with a shared key. **Signature:** a hash encrypted with the sender's private key.
-2. Origin. A MAC only proves that someone with the shared key made it – not who.
+2. Origin. A MAC only proves that someone with the shared key made it - not who.
 3. Because anyone can compute a hash. Without a key it proves nothing about origin.
 
 **Marking criteria:** Marks for the distinction. Full marks require saying that a MAC does not give origin.
@@ -2358,7 +2358,7 @@
 
 ---
 
-## Appendix A – Exam-specific questions with answers
+## Appendix A - Exam-specific questions with answers
 
 These are taken from past papers and are the questions that recur most often. They are worth knowing by heart.
 
@@ -2516,10 +2516,10 @@ The consequence is that the processes multiply exponentially and exhaust the pro
 
 ---
 
-## Appendix B – The ten most common mistakes on this exam
+## Appendix B - The ten most common mistakes on this exam
 
 1. **Calling a page fault an interrupt.** It is an exception: synchronous and repairable.
-2. **Saying that `fork()` copies the whole address space.** It does not – it uses copy-on-write.
+2. **Saying that `fork()` copies the whole address space.** It does not - it uses copy-on-write.
 3. **Using `if` instead of `while` around `pthread_cond_wait`.** Mesa semantics require `while`.
 4. **Forgetting that the offset is the same in the virtual and the physical address.** That is the whole point of paging.
 5. **Saying that a mutex and a binary semaphore are the same.** A mutex has ownership, a semaphore does not.

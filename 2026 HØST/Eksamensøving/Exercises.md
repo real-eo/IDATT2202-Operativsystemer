@@ -1,16 +1,16 @@
-# IDATT2202 – Exercises
+# IDATT2202 - Exercises
 
-**How to use this set.** The exercises follow exactly the same node structure as [Mind map (OS).html](<Mind map (OS).html>). Each part opens with a short *Prerequisites* line stating what you must know before you start, and then the exercises come in the order the knowledge is built. The node ID is in the heading, so you can look up the same node in the map.
+**How to use this set.** The exercises follow exactly the same node structure as [Mind-map.html](<Mind-map.html>). Each part opens with a short *Prerequisites* line stating what you must know before you start, and then the exercises come in the order the knowledge is built. The node ID is in the heading, so you can look up the same node in the map.
 
 **Three levels per topic.** `Explain` requires you to state the definition precisely. `Apply` requires you to use it on a concrete case. `Analyse` requires you to justify, compare or find the error. On the exam it is the `Analyse` type that separates an A from a B.
 
 **Exam format.** The exam has two parts: multiple choice and short answer (2 marks per multiple-choice question), and longer questions with arithmetic, C code and discussion. Every past paper is in English, and the textbook and all lecture slides are in English, so this set is in English too. You may answer in English or Norwegian (bokmål/nynorsk) on the exam.
 
-**Recommended workflow.** Solve without the solutions first. Then use [Solutions (OS).md](<Solutions (OS).md>) and read the *marking criteria* there – they show what earns marks, not just what the answer is.
+**Recommended workflow.** Solve without the solutions first. Then use [Solutions.md](<Solutions.md>) and read the *marking criteria* there - they show what earns marks, not just what the answer is.
 
 ---
 
-## PART 1 – Foundations: what an operating system is
+## PART 1 - Foundations: what an operating system is
 
 **Prerequisites:** none. This is the root of the whole map. Everything else builds on your being able to say precisely what an OS does and why it must do it.
 
@@ -88,7 +88,7 @@
 
 ---
 
-## PART 2 – The kernel abstraction: process and mode transfer
+## PART 2 - The kernel abstraction: process and mode transfer
 
 **Prerequisites:** Part 1, especially `g4` isolation, `g9` the kernel and `g11` privileged instructions. You cannot explain dual-mode without knowing why isolation is required.
 
@@ -120,7 +120,7 @@
 
 1. **Explain:** What is dual-mode operation, and which two modes exist?
 2. **Apply:** Which of these can run in user mode: `int x = 5;`, `printf("hi\n");`, `c++;`, `char b[5];`?
-3. **Analyse:** Why is it not enough to have two modes – why must the transfer between them also be controlled?
+3. **Analyse:** Why is it not enough to have two modes - why must the transfer between them also be controlled?
 
 ### 2.6 Privileged instructions (`k6`)
 
@@ -208,7 +208,7 @@
 
 ---
 
-## PART 3 – The programming interface: system calls and C
+## PART 3 - The programming interface: system calls and C
 
 **Prerequisites:** Part 2, especially `k15` system call and `k12` safe mode transfer. You must also know basic C (`p17`, `p18`).
 
@@ -349,7 +349,7 @@
 
 ---
 
-## PART 4 – Threads and concurrency
+## PART 4 - Threads and concurrency
 
 **Prerequisites:** Parts 2 and 3, especially `k1` process, `k2` PCB and `p2` process management. A thread is defined *relative to* a process, so you must know the process concept first.
 
@@ -457,7 +457,7 @@
 
 ---
 
-## PART 5 – Synchronisation: locks, CVs and semaphores
+## PART 5 - Synchronisation: locks, CVs and semaphores
 
 **Prerequisites:** Part 4, especially `t10` shared state. You cannot understand a lock without having seen the problem it solves.
 
@@ -601,7 +601,7 @@
 
 ---
 
-## PART 6 – Multi-object, performance and deadlock
+## PART 6 - Multi-object, performance and deadlock
 
 **Prerequisites:** Part 5, especially `s5` spinlock and `s8` mutex. Deadlock is defined relative to locks, so the lock concept must be solid.
 
@@ -709,7 +709,7 @@
 
 ---
 
-## PART 7 – Scheduling
+## PART 7 - Scheduling
 
 **Prerequisites:** Parts 4 and 5, especially `t5` thread life cycle and `t11` context switch. Scheduling is choosing among threads in the ready state.
 
@@ -799,7 +799,7 @@
 
 ---
 
-## PART 8 – Address translation
+## PART 8 - Address translation
 
 **Prerequisites:** Part 2, especially `k4` the address space and `k12` safe mode transfer. You must know what an address space is before you can translate addresses in it.
 
@@ -949,7 +949,7 @@
 
 ---
 
-## PART 9 – Caching and virtual memory
+## PART 9 - Caching and virtual memory
 
 **Prerequisites:** Part 8, especially `m17` page fault and `m10` PTE. You cannot understand a replacement policy without knowing what a page fault is.
 
@@ -1081,7 +1081,7 @@
 
 ---
 
-## PART 10 – Storage and file systems
+## PART 10 - Storage and file systems
 
 **Prerequisites:** Part 3, especially `p7` file descriptor and `p8` three levels of file access. A file system is the implementation behind the file abstraction.
 
@@ -1225,7 +1225,7 @@
 
 ---
 
-## PART 11 – Security
+## PART 11 - Security
 
 **Prerequisites:** Parts 1 and 2, especially `g12` TCB and `k12` safe mode transfer. Security is protecting the boundary you have already built.
 
