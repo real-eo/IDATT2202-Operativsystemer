@@ -75,7 +75,7 @@ struct handle {
 };
 
 // * Abstraction
-// The caller never sees `disk->data`; it only sees open/read/write/close.
+// The caller never sees `disk->data`; it only sees open/read/write.
 struct handle vdisk_open(struct vdisk *d, size_t base, size_t len) {
     return (struct handle){ .disk = d, .base = base, .len = len, .pos = 0 };
 }
@@ -87,26 +87,60 @@ struct handle vdisk_open(struct vdisk *d, size_t base, size_t len) {
 // * Virtualisation
 // Inside a handle the address space is 0..len-1, not base..base+len-1.
 int vdisk_read(struct handle *h, void *buf, size_t n) {
-    if (h->pos + n > h->len) return -1;
-    memcpy(buf, h->disk->data + h->base + h->pos, n);
-    h->pos += n;
-    return 0;
+    // TODO: return -1 if the read would pass the end of the region.
+    //       Otherwise copy n bytes from disk->data[base + pos] into buf,
+    //       advance pos by n, and return 0.
+    (void)h; (void)buf; (void)n;
+    return -1;
+}
+
+int vdisk_write(struct handle *h, const void *buf, size_t n) {
+    // TODO: same bounds check as vdisk_read, then copy n bytes from buf
+    //       into disk->data[base + pos] and advance pos by n.
+    (void)h; (void)buf; (void)n;
+    return -1;
+}
+
+// * Virtualisation
+// Same virtual address, different physical byte.
+void print_address(const struct handle *h, size_t index) {
+    if (index >= h->len) { printf("out of bounds\n"); return; }
+    printf("virtual %zu -> physical %zu\n", index, h->base + index);
 }
 
 int main(void) {
     struct vdisk d = {0};
     struct handle a = vdisk_open(&d, 0, 64);
     struct handle b = vdisk_open(&d, 64, 64);
+
     const char *msg = "hello";
-    vdisk_write(&a, msg, 5);
-    char out[8] = {0};
-    vdisk_read(&b, out, 5);          /* must fail: b cannot see a's region */
-    printf("b read: %d\n", vdisk_read(&b, out, 5));
+    if (vdisk_write(&a, msg, 5) != 0) { printf("write to a failed\n"); return 1; }
+
+    char out[64] = {0};
+
+    // * Virtualisation
+    printf("a: "); print_address(&a, 0);
+    printf("b: "); print_address(&b, 0);
+
+    // * Isolation
+    // A legal read from b sees b's own bytes, not a's "hello".
+    int r1 = vdisk_read(&b, out, 5);
+    printf("b read 5: ret=%d, b virtual[0] = %d (expected 0, not 'h'=%d)\n",
+           r1, out[0], 'h');
+
+    // Fill b to exactly its end: pos 5 + 59 = 64.
+    int r2 = vdisk_read(&b, out, 59);
+    printf("b read 59 more: ret=%d (pos now %zu of %zu)\n", r2, b.pos, b.len);
+
+    // Now any read crosses the bound: pos 64 + n > 64.
+    int r3 = vdisk_read(&b, out, 5);
+    printf("b read 5 past end: ret=%d\n", r3);
+
     return 0;
 }
 ```
 
-**Check.** `vdisk_read(&b, ...)` returns `-1`. If you remove the bounds check, `b` reads `a`'s bytes - that is the isolation failure.
+**Check.** `b read 5` returns `0` and `b virtual[0]` is `0`, not `'h'` (104). `b read 59 more` returns `0` and leaves `pos` at 64 of 64. `b read 5 past end` returns `-1`. If you remove the bounds check, the last read succeeds and `b` reads `a`'s bytes - that is the isolation failure.
 
 ---
 
@@ -153,38 +187,84 @@ std::array<Handler, 256> trap_table{};
 // * Exception
 // Raised synchronously by the instruction itself.
 void raise(CPU &cpu, int code) {
-    std::printf("exception %d in %s mode\n", code,
-                cpu.mode == Mode::Kernel ? "kernel" : "user");
-    cpu.halted = true;
+    // TODO: print "exception <code> in <user|kernel> mode" and set cpu.halted = true.
+    (void)cpu; (void)code;
 }
 
 // * Privileged instructions
 // These are legal only in kernel mode.
 bool privileged(CPU &cpu, int opcode) {
-    if (cpu.mode == Mode::User) { raise(cpu, 13); return false; }
-    return true;
+    // TODO: if cpu.mode == Mode::User, call raise(cpu, 13) and return false.
+    //       Otherwise return true.
+    (void)cpu; (void)opcode;
+    return false;
 }
 
 // * Mode transfer
 // * Trap
 // * System call
 void syscall(CPU &cpu, int n) {
-    cpu.stack.push_back(cpu.pc);
-    cpu.stack.push_back(static_cast<std::uint64_t>(cpu.mode));
-    cpu.mode = Mode::Kernel;
-    std::printf("user -> kernel (trap %d)\n", n);
-    if (trap_table[n]) trap_table[n](cpu);
+    // TODO: push cpu.pc and cpu.mode onto cpu.stack, set cpu.mode = Mode::Kernel,
+    //       print "user -> kernel (trap <n>)", then call trap_table[n](cpu) if set.
+    (void)cpu; (void)n;
 }
 
 // * Dual-mode operation
 // * Mode transfer
 // kernel -> user
 void iret(CPU &cpu) {
-    if (!privileged(cpu, 0x1F)) return;
-    auto m = static_cast<Mode>(cpu.stack.back()); cpu.stack.pop_back();
-    cpu.pc = cpu.stack.back(); cpu.stack.pop_back();
-    cpu.mode = m;
-    std::printf("kernel -> user (iret)\n");
+    // TODO: if (!privileged(cpu, 0x1F)) return;
+    //       Pop the saved mode and pc off cpu.stack, restore them, and print
+    //       "kernel -> user (iret)".
+    (void)cpu;
+}
+
+enum class Op { Movi, Add, Hlt, In, Out, Syscall, Iret };
+
+struct Insn { Op op; int a = 0, b = 0; };
+
+// * ISA and privileged instructions
+// One instruction, executed in the current mode.
+void step(CPU &cpu, const Insn &in) {
+    // TODO: switch on in.op:
+    //   Movi:    cpu.r[in.a] = in.b
+    //   Add:     cpu.r[in.a] += cpu.r[in.b]
+    //   Hlt:     if (!privileged(cpu, 0xF4)) return; cpu.halted = true;
+    //   In:      if (!privileged(cpu, 0xE4)) return; cpu.r[in.a] = 0;
+    //   Out:     if (!privileged(cpu, 0xE6)) return;
+    //   Syscall: syscall(cpu, in.a)
+    //   Iret:    iret(cpu)
+    (void)cpu; (void)in;
+}
+
+void run(CPU &cpu, const std::vector<Insn> &prog) {
+    while (!cpu.halted && cpu.pc < prog.size())
+        step(cpu, prog[cpu.pc++]);
+}
+
+// A trap handler: the kernel's implementation of system call 0.
+// It ends with IRET, which returns to the instruction after SYSCALL.
+void sys_write(CPU &cpu) {
+    std::printf("kernel: sys_write(%llu)\n",
+                static_cast<unsigned long long>(cpu.r[0]));
+    iret(cpu);
+}
+
+int main() {
+    trap_table[0] = sys_write;
+
+    // * System call
+    // User code asks the kernel to write, then returns to user mode.
+    std::vector<Insn> prog = {
+        { Op::Movi, 0, 42 },      // r0 = 42
+        { Op::Syscall, 0 },       // trap 0 -> kernel; the handler IRETs
+        { Op::Hlt },              // privileged: must fault in user mode
+    };
+
+    CPU cpu;
+    cpu.mode = Mode::User;
+    run(cpu, prog);
+    return 0;
 }
 ```
 
@@ -209,6 +289,19 @@ void iret(CPU &cpu) {
 **Starter.**
 
 ```cpp
+#include <cstdint>
+#include <cstdio>
+#include <vector>
+
+enum class Mode { Kernel, User };
+
+struct CPU {
+    std::uint64_t pc = 0;
+    Mode mode = Mode::User;
+    bool halted = false;
+    bool interrupts_enabled = true;
+};
+
 // * Interrupt stack
 // The handler must not use the user's stack: it may be corrupt or too small.
 std::vector<std::uint64_t> interrupt_stack;
@@ -225,8 +318,12 @@ void top_half(CPU &cpu, const Interrupt &irq, std::vector<Work> &deferred) {
     interrupt_stack.push_back(cpu.pc);
     interrupt_stack.push_back(static_cast<std::uint64_t>(cpu.mode));
     cpu.mode = Mode::Kernel;
+    cpu.interrupts_enabled = false;
+
+    // TODO: acknowledge the device here (one register write, nothing more).
     deferred.push_back({ irq.number, "deferred work" });
-    // ... acknowledge the device ...
+
+    cpu.interrupts_enabled = true;
     cpu.mode = static_cast<Mode>(interrupt_stack.back()); interrupt_stack.pop_back();
     cpu.pc = interrupt_stack.back(); interrupt_stack.pop_back();
 }
@@ -235,7 +332,32 @@ void top_half(CPU &cpu, const Interrupt &irq, std::vector<Work> &deferred) {
 void bottom_half(std::vector<Work> &deferred) {
     if (deferred.empty()) return;
     Work w = deferred.back(); deferred.pop_back();
-    std::printf("bottom half: %s\n", w.what);
+    std::printf("bottom half: %s (irq %d)\n", w.what, w.number);
+}
+
+int main() {
+    CPU cpu;
+    std::vector<Work> deferred;
+    std::vector<Interrupt> pending = {
+        { 0, "timer" }, { 1, "keyboard" }, { 0, "timer" },
+    };
+
+    // A slice of 5 instructions; one pending interrupt is delivered
+    // before each of the first three.
+    for (int i = 0; i < 5; i++) {
+        if (!pending.empty() && cpu.interrupts_enabled) {
+            Interrupt irq = pending.front();
+            pending.erase(pending.begin());
+            std::printf("instruction %d: %s interrupt\n", i, irq.name);
+            top_half(cpu, irq, deferred);
+        }
+        std::printf("instruction %d: user code runs\n", i);
+    }
+
+    // The slice is over: drain the deferred work with interrupts enabled.
+    while (!deferred.empty()) bottom_half(deferred);
+
+    return 0;
 }
 ```
 
@@ -260,6 +382,10 @@ void bottom_half(std::vector<Work> &deferred) {
 **Starter.**
 
 ```cpp
+#include <cstdint>
+#include <cstdio>
+#include <vector>
+
 // * Virtual machines
 // The guest thinks it is privileged; the hypervisor decides what that means.
 struct Guest {
@@ -272,18 +398,52 @@ struct Guest {
 // * Software protection
 // The hypervisor never trusts a guest address: it checks it first.
 bool guest_ok(const Guest &g, std::uint64_t addr, std::size_t n) {
-    return addr + n <= g.mem.size();
+    // TODO: return true iff [addr, addr+n) lies inside g.mem.
+    //       Check addr <= size and n <= size - addr so the sum cannot overflow.
+    (void)g; (void)addr; (void)n;
+    return false;
 }
 
 // * Virtual machines
 // trap-and-emulate: a sensitive instruction in guest-kernel mode traps here.
 void emulate(Guest &g, int opcode) {
-    switch (opcode) {
-        case 0xFA: std::printf("hypervisor: emulated CLI\n"); break;
-        case 0xFB: std::printf("hypervisor: emulated STI\n"); break;
-        case 0xF4: std::printf("hypervisor: emulated HLT\n"); break;
-        default:   std::printf("hypervisor: unknown sensitive opcode %d\n", opcode);
-    }
+    // TODO: print "hypervisor: emulated CLI" for 0xFA, "STI" for 0xFB,
+    //       "HLT" for 0xF4, and "hypervisor: unknown sensitive opcode <n>" otherwise.
+    (void)g; (void)opcode;
+}
+
+enum class Op { Load, Store, Cli, Sti, Hlt, Syscall };
+
+struct Insn { Op op; std::uint64_t addr = 0; std::uint8_t value = 0; };
+
+// * Virtual machines
+// The hypervisor runs the guest one instruction at a time.
+void run_guest(Guest &g, const std::vector<Insn> &prog) {
+    // TODO: while g.pc < prog.size(), fetch prog[g.pc++]:
+    //   Load:    if (!guest_ok(g, in.addr, 1)) print "hypervisor: rejected LOAD at <addr>";
+    //            else print "guest: r0 = <mem[addr]>"
+    //   Store:   if (!guest_ok(g, in.addr, 1)) print "hypervisor: rejected STORE at <addr>";
+    //            else g.mem[in.addr] = in.value
+    //   Cli/Sti/Hlt: emulate(g, 0xFA / 0xFB / 0xF4)
+    //   Syscall: print "guest: syscall"
+    (void)g; (void)prog;
+}
+
+int main() {
+    Guest g;
+    g.mem.assign(16, 0);
+    g.guest_kernel = true;
+
+    std::vector<Insn> prog = {
+        { Op::Store, 3, 7 },        // inside guest memory
+        { Op::Load,  3 },           // reads back 7
+        { Op::Store, 99, 1 },       // outside: the hypervisor rejects it
+        { Op::Cli },                // sensitive: trapped and emulated
+        { Op::Hlt },                // sensitive: trapped and emulated
+    };
+
+    run_guest(g, prog);
+    return 0;
 }
 ```
 
@@ -338,18 +498,39 @@ struct PCB {
 // * The process concept
 // A process is a program in execution: PCB + address space + resources.
 bool transition(PCB &p, State to) {
-    // legal edges only
-    static const bool ok[5][5] = {
-        /* New        */ {false, true,  false, false, false},
-        /* Ready      */ {false, false, true,  false, false},
-        /* Running    */ {false, true,  false, true,  true },
-        /* Blocked    */ {false, true,  false, false, false},
-        /* Terminated */ {false, false, false, false, false},
-    };
-    if (!ok[static_cast<int>(p.state)][static_cast<int>(to)]) return false;
-    std::printf("%d: %s -> %s\n", p.pid, name(p.state), name(to));
-    p.state = to;
-    return true;
+    // TODO: allow only these edges:
+    //   New -> Ready
+    //   Ready -> Running
+    //   Running -> Ready, Running -> Blocked, Running -> Terminated
+    //   Blocked -> Ready
+    //   Terminated -> nothing
+    // If the edge is illegal, return false and print nothing.
+    // Otherwise print "<pid>: <old> -> <new>", set p.state = to, return true.
+    (void)p; (void)to;
+    return false;
+}
+
+int main() {
+    PCB p{ .pid = 1 };
+
+    // * Process states
+    // A legal life: New -> Ready -> Running -> Blocked -> Ready -> Running -> Terminated.
+    transition(p, State::Ready);
+    transition(p, State::Running);
+    transition(p, State::Blocked);
+    transition(p, State::Ready);
+    transition(p, State::Running);
+    transition(p, State::Terminated);
+
+    // Illegal: Blocked -> Running must be refused.
+    PCB q{ .pid = 2 };
+    transition(q, State::Ready);
+    transition(q, State::Running);
+    transition(q, State::Blocked);
+    bool ok = transition(q, State::Running);
+    std::printf("Blocked -> Running allowed? %s\n", ok ? "yes" : "no");
+
+    return 0;
 }
 ```
 
@@ -426,37 +607,52 @@ int main(void) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
 
+extern char **environ;
+
+// * fork in detail
+// * Starting a new process
+static void mode_fork(void) {
+    // TODO: fork(); in both processes print
+    //   "<child|parent>: pid=<pid> ppid=<ppid> fork()=<ret>"
+    // where ret is the value fork() returned (0 in the child, the child pid in the parent).
+}
+
+// * execve in detail
+// * wait and exit
+static void mode_exec(void) {
+    // TODO: fork(); in the child execve("/bin/echo",
+    //   {"/bin/echo", "hello from execve", NULL}, environ) and _exit(127) if it fails.
+    //   In the parent waitpid and print "child exited with <WEXITSTATUS>" if WIFEXITED.
+}
+
+// * Zombie and orphan
+static void mode_zombie(void) {
+    // TODO: fork(); the child _exit(0) immediately. The parent prints the child pid,
+    //       sleeps 5 s (so `ps` shows state Z), then waitpid to reap it.
+}
+
+static void mode_orphan(void) {
+    // TODO: fork(); the child prints its pid and ppid, sleeps 5 s, prints them again.
+    //       The parent prints "parent <pid> exiting, child <pid> is orphaned" and _exit(0).
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2) return 1;
-
-    // * fork in detail
-    // * Starting a new process
-    pid_t pid = fork();
-    if (pid < 0) { perror("fork"); return 1; }
-
-    if (pid == 0) {
-        // * execve in detail
-        // execve replaces the image; it never returns on success.
-        char *args[] = { "/bin/echo", "hello from execve", NULL };
-        execve("/bin/echo", args, environ);
-        perror("execve");          // only reached on failure
-        _exit(127);
+    if (argc < 2) {
+        printf("usage: %s fork|exec|zombie|orphan\n", argv[0]);
+        return 1;
     }
-
-    // * wait and exit
-    int status = 0;
-    waitpid(pid, &status, 0);
-    if (WIFEXITED(status))
-        printf("child exited with %d\n", WEXITSTATUS(status));
-
-    // * Zombie and orphan
-    // zombie: child exits, parent sleeps -> child stays Z until reaped.
-    // orphan: parent exits, child sleeps -> child is adopted by init.
+    if (strcmp(argv[1], "fork") == 0)        mode_fork();
+    else if (strcmp(argv[1], "exec") == 0)   mode_exec();
+    else if (strcmp(argv[1], "zombie") == 0) mode_zombie();
+    else if (strcmp(argv[1], "orphan") == 0) mode_orphan();
+    else { printf("unknown mode %s\n", argv[1]); return 1; }
     return 0;
 }
 ```
@@ -481,12 +677,24 @@ int main(int argc, char **argv) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <fcntl.h>
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
 
+static void make_data_file(void) {
+    int fd = open("data.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) { perror("open data.txt"); return; }
+    const char *text = "0123456789abcdefghijklmnopqrstuvwxyz";
+    write(fd, text, strlen(text));
+    close(fd);
+}
+
 int main(void) {
+    make_data_file();
+
     // * File descriptor
     // * open, read, write, close, lseek
     int fd = open("data.txt", O_RDONLY);
@@ -509,6 +717,13 @@ int main(void) {
     }
     waitpid(pid, NULL, 0);
     printf("parent offset = %lld\n", (long long)lseek(fd, 0, SEEK_CUR));
+
+    // * dup and dup2
+    // dup shares the same open file description, so the offset moves too.
+    int fd2 = dup(fd);
+    read(fd2, buf, 10);
+    printf("after dup read: fd offset = %lld\n", (long long)lseek(fd, 0, SEEK_CUR));
+    close(fd2);
 
     // * File I/O in C
     FILE *f = fopen("data.txt", "r");
@@ -538,7 +753,10 @@ int main(void) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sys/mman.h>
@@ -550,36 +768,50 @@ static double now(void) {
     return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
+// * Redirection and pipes
+// * dup and dup2
+static void run_ls_grep(void) {
+    // TODO: pipe(fd); fork twice.
+    //   Child 1: dup2(fd[1], STDOUT_FILENO), close both ends, execlp("ls", "ls", NULL).
+    //   Child 2: dup2(fd[0], STDIN_FILENO), close both ends, execlp("grep", "grep", "c", NULL).
+    //   Parent: close both ends, waitpid for both.
+}
+
+// * Interprocess communication
+// * Why IPC is expensive
+// A pipe crosses the protection boundary twice per round-trip.
+static double bench_pipe(int n) {
+    // TODO: two pipes (a: parent->child, b: child->parent), fork.
+    //   Child: n times read one byte from a[0] and write it to b[1].
+    //   Parent: n times write one byte to a[1] and read it back from b[0].
+    //   Return the elapsed seconds.
+    (void)n;
+    return 0;
+}
+
+// Shared memory avoids the copy but still needs synchronisation.
+static double bench_shm(int n) {
+    // TODO: mmap(MAP_SHARED | MAP_ANONYMOUS) two ints as flags, fork.
+    //   Ping-pong n times through the flags. Return the elapsed seconds.
+    (void)n;
+    return 0;
+}
+
+static double bench_call(int n) {
+    // TODO: n iterations of a plain in-process operation. Return the elapsed seconds.
+    (void)n;
+    return 0;
+}
+
 int main(void) {
-    // * Redirection and pipes
-    // * dup and dup2
-    int fd[2];
-    pipe(fd);
-
-    pid_t p1 = fork();
-    if (p1 == 0) {
-        dup2(fd[1], STDOUT_FILENO);
-        close(fd[0]); close(fd[1]);
-        execlp("ls", "ls", NULL);
-        _exit(1);
-    }
-
-    pid_t p2 = fork();
-    if (p2 == 0) {
-        dup2(fd[0], STDIN_FILENO);
-        close(fd[0]); close(fd[1]);
-        execlp("grep", "grep", "c", NULL);
-        _exit(1);
-    }
-
-    close(fd[0]); close(fd[1]);
-    waitpid(p1, NULL, 0);
-    waitpid(p2, NULL, 0);
+    run_ls_grep();
 
     // * Interprocess communication
     // * Why IPC is expensive
-    // A pipe crosses the protection boundary twice per round-trip.
-    // Shared memory avoids the copy but still needs synchronisation.
+    const int N = 100000;
+    printf("pipe round-trip: %.3f s\n", bench_pipe(N));
+    printf("shm  round-trip: %.3f s\n", bench_shm(N));
+    printf("function call:   %.6f s\n", bench_call(N));
     return 0;
 }
 ```
@@ -604,6 +836,7 @@ int main(void) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <signal.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -657,6 +890,7 @@ int main(void) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -668,38 +902,23 @@ int main(void) {
 
 // * Parsing the command line
 static void parse_command(char *line, char **args) {
-    int i = 0;
-    char *tok = strtok(line, TOKEN_DELIM);
-    while (tok) { args[i++] = tok; tok = strtok(NULL, TOKEN_DELIM); }
-    args[i] = NULL;
+    // TODO: split `line` on TOKEN_DELIM with strtok, store the pointers in args,
+    //       and terminate args with NULL.
+    (void)line; (void)args;
+}
+
+// * A simple shell
+// * Arguments to main
+static void run_shell(void) {
+    // TODO: loop:
+    //   print "simple_shell> ", fflush(stdout), fgets into line (break on EOF).
+    //   parse_command(line, args). Empty line -> continue. "exit" -> break.
+    //   Otherwise fork; the child execvp(args[0], args) and _exit(127) on failure;
+    //   the parent waitpid and prints "exit <WEXITSTATUS>" if WIFEXITED.
 }
 
 int main(void) {
-    char line[MAX_LINE];
-    char *args[MAX_LINE / 2 + 1];
-
-    // * A simple shell
-    // * Arguments to main
-    for (;;) {
-        printf("simple_shell> ");
-        fflush(stdout);
-        if (!fgets(line, MAX_LINE, stdin)) break;
-        parse_command(line, args);
-        if (args[0] == NULL) continue;
-        if (strcmp(args[0], "exit") == 0) break;
-
-        pid_t pid = fork();
-        if (pid < 0) { perror("fork"); continue; }
-        if (pid == 0) {
-            execvp(args[0], args);
-            perror("execvp");
-            _exit(127);
-        }
-        int status = 0;
-        waitpid(pid, &status, 0);
-        if (WIFEXITED(status))
-            printf("exit %d\n", WEXITSTATUS(status));
-    }
+    run_shell();
     return 0;
 }
 ```
@@ -788,33 +1007,68 @@ int main(void) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <stdio.h>
+#include <time.h>
 
-static long counter = 0;
+static volatile long counter = 0;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
-static void *worker(void *arg) {
+static double now(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
+}
+
+// * Race condition
+// * Critical section
+// * pthread_mutex
+static void *worker_locked(void *arg) {
+    // TODO: 1 000 000 times: pthread_mutex_lock(&lock); counter++; pthread_mutex_unlock(&lock);
     (void)arg;
-    for (int i = 0; i < 1000000; i++) {
-        // * Race condition
-        // * Critical section
-        // * pthread_mutex
-        pthread_mutex_lock(&lock);
-        counter++;
-        pthread_mutex_unlock(&lock);
-    }
     return NULL;
 }
 
-int main(void) {
-    pthread_t t[4];
-    for (int i = 0; i < 4; i++) pthread_create(&t[i], NULL, worker, NULL);
-    for (int i = 0; i < 4; i++) pthread_join(t[i], NULL);
-    printf("counter = %ld (expected 4000000)\n", counter);
+// * Optimising a critical section
+// Move the work outside the lock and keep only the update inside.
+static void *worker_batched(void *arg) {
+    // TODO: accumulate 1 000 000 increments in a local variable, then take the
+    //       lock once and add the local total to counter.
+    (void)arg;
+    return NULL;
+}
 
-    // * Optimising a critical section
-    // Move the work outside the lock and keep only the update inside.
+static void *worker_racy(void *arg) {
+    // TODO: 1 000 000 times: counter++ with no lock.
+    (void)arg;
+    return NULL;
+}
+
+static double run(void *(*fn)(void *), long *out) {
+    counter = 0;
+    pthread_t t[4];
+    double t0 = now();
+    for (int i = 0; i < 4; i++) pthread_create(&t[i], NULL, fn, NULL);
+    for (int i = 0; i < 4; i++) pthread_join(t[i], NULL);
+    double t1 = now();
+    *out = counter;
+    return t1 - t0;
+}
+
+int main(void) {
+    long v;
+    double t;
+
+    t = run(worker_racy, &v);
+    printf("no lock:  counter = %ld (expected 4000000)  %.3f s\n", v, t);
+
+    t = run(worker_locked, &v);
+    printf("locked:   counter = %ld (expected 4000000)  %.3f s\n", v, t);
+
+    t = run(worker_batched, &v);
+    printf("batched:  counter = %ld (expected 4000000)  %.3f s\n", v, t);
+
     return 0;
 }
 ```
@@ -840,6 +1094,7 @@ int main(void) {
 **Starter.**
 
 ```cpp
+#define _GNU_SOURCE
 #include <ucontext.h>
 #include <cstdio>
 #include <functional>
@@ -855,25 +1110,61 @@ struct TCB {
     std::vector<char> stack;
 };
 
+static ucontext_t sched_ctx;
+static TCB *current = nullptr;
+
 // * The thread abstraction
 // * User-level and kernel threads
 // The kernel sees one process; the library schedules the threads.
 // * Cooperative and preemptive threading
 // * yield
 // A thread gives up the CPU voluntarily.
-void yield(TCB *self, ucontext_t *sched) {
-    swapcontext(&self->ctx, sched);
+void yield() {
+    // TODO: swapcontext(&current->ctx, &sched_ctx);
+}
+
+static void trampoline() {
+    // TODO: run current->fn(), set current->state = State::Terminated,
+    //       then swapcontext back to sched_ctx.
 }
 
 // * Context switch
 // * Thread life cycle
-void schedule(std::vector<TCB> &threads, ucontext_t &sched) {
-    for (auto &t : threads) {
-        if (t.state != State::Ready) continue;
-        t.state = State::Running;
-        swapcontext(&sched, &t.ctx);
-        if (t.state == State::Running) t.state = State::Ready;
+void schedule(std::vector<TCB> &threads) {
+    // TODO: for each thread with state == Ready:
+    //   set state = Running, current = &t, swapcontext(&sched_ctx, &t.ctx),
+    //   and if it is still Running after the switch, set it back to Ready.
+    (void)threads;
+}
+
+int main() {
+    std::vector<TCB> threads(3);
+    const char *names[3] = { "A", "B", "C" };
+
+    for (int i = 0; i < 3; i++) {
+        const char *name = names[i];
+        threads[i].stack.resize(64 * 1024);
+        threads[i].fn = [name] {
+            for (int k = 0; k < 3; k++) {
+                std::printf("%s\n", name);
+                yield();
+            }
+        };
+        getcontext(&threads[i].ctx);
+        threads[i].ctx.uc_stack.ss_sp = threads[i].stack.data();
+        threads[i].ctx.uc_stack.ss_size = threads[i].stack.size();
+        threads[i].ctx.uc_link = &sched_ctx;
+        makecontext(&threads[i].ctx, trampoline, 0);
     }
+
+    for (int round = 0; round < 20; round++) {
+        bool any = false;
+        for (auto &t : threads)
+            if (t.state == State::Ready) any = true;
+        if (!any) break;
+        schedule(threads);
+    }
+    return 0;
 }
 ```
 
@@ -898,16 +1189,26 @@ void schedule(std::vector<TCB> &threads, ucontext_t &sched) {
 
 ```cpp
 #include <cstdio>
+#include <initializer_list>
 
 // * Amdahl's law
 double speedup(double p, int n) {
-    return 1.0 / ((1.0 - p) + p / n);
+    // TODO: return 1 / ((1 - p) + p / n).
+    (void)p; (void)n;
+    return 0;
 }
 
 int main() {
     double p = 0.8;
-    for (int n : {1, 2, 4, 8, 16, 64, 1024})
-        std::printf("N=%4d  S=%.3f\n", n, speedup(p, n));
+    int n = 4;
+    std::printf("p (0..1) and N: ");
+    if (std::scanf("%lf %d", &p, &n) != 2) {
+        std::printf("using defaults p=0.8 N=4\n");
+        p = 0.8; n = 4;
+    }
+
+    for (int k : {1, 2, 4, 8, 16, 64, 1024})
+        std::printf("N=%4d  S=%.3f\n", k, speedup(p, k));
     std::printf("limit = %.3f\n", 1.0 / (1.0 - p));
     return 0;
 }
@@ -933,6 +1234,7 @@ int main() {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -942,32 +1244,21 @@ int main() {
 
 // * Threading a server
 static void *handle_connection(void *arg) {
-    int fd = *(int *)arg;
-    free(arg);
-    char buf[1024];
-    ssize_t n;
-    while ((n = read(fd, buf, sizeof buf)) > 0)
-        write(fd, buf, n);
-    close(fd);
+    // TODO: read from the client fd in a loop and write the bytes back;
+    //       close the fd and free(arg) when the client disconnects.
+    (void)arg;
     return NULL;
 }
 
-int main(void) {
-    int srv = socket(AF_INET, SOCK_STREAM, 0);
-    struct sockaddr_in addr = { .sin_family = AF_INET,
-                                .sin_port = htons(8080),
-                                .sin_addr.s_addr = htonl(INADDR_ANY) };
-    bind(srv, (struct sockaddr *)&addr, sizeof addr);
-    listen(srv, 16);
+static void serve(void) {
+    // TODO: socket(AF_INET, SOCK_STREAM, 0), bind to port 8080, listen.
+    //   Loop: malloc an int, accept into it, pthread_create(handle_connection),
+    //   pthread_detach.
+}
 
-    for (;;) {
-        int *pfd = malloc(sizeof *pfd);
-        *pfd = accept(srv, NULL, NULL);
-        if (*pfd < 0) { free(pfd); continue; }
-        pthread_t t;
-        pthread_create(&t, NULL, handle_connection, pfd);
-        pthread_detach(t);
-    }
+int main(void) {
+    serve();
+    return 0;
 }
 ```
 
@@ -1005,11 +1296,11 @@ class Spinlock {
     std::atomic_flag f = ATOMIC_FLAG_INIT;
 public:
     void lock() {
-        while (f.test_and_set(std::memory_order_acquire)) {
-            // spin: the thread burns CPU instead of sleeping
-        }
+        // TODO: spin on f.test_and_set(std::memory_order_acquire) until it returns false.
     }
-    void unlock() { f.clear(std::memory_order_release); }
+    void unlock() {
+        // TODO: f.clear(std::memory_order_release);
+    }
 };
 
 // * The three requirements
@@ -1051,6 +1342,7 @@ int main() {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <stdio.h>
 
@@ -1068,28 +1360,31 @@ static pthread_cond_t not_full  = PTHREAD_COND_INITIALIZER;
 // * Spurious wakeup
 // * Barging
 static void *producer(void *arg) {
+    // TODO: 1000 times:
+    //   lock m; while (count == N) pthread_cond_wait(&not_full, &m);
+    //   buf[in] = i; in = (in + 1) % N; count++;
+    //   pthread_cond_signal(&not_empty); unlock m.
     (void)arg;
-    for (int i = 0; i < 1000; i++) {
-        pthread_mutex_lock(&m);
-        while (count == N) pthread_cond_wait(&not_full, &m);
-        buf[in] = i; in = (in + 1) % N; count++;
-        pthread_cond_signal(&not_empty);
-        pthread_mutex_unlock(&m);
-    }
     return NULL;
 }
 
 static void *consumer(void *arg) {
+    // TODO: 1000 times:
+    //   lock m; while (count == 0) pthread_cond_wait(&not_empty, &m);
+    //   v = buf[out]; out = (out + 1) % N; count--;
+    //   pthread_cond_signal(&not_full); unlock m.
     (void)arg;
-    for (int i = 0; i < 1000; i++) {
-        pthread_mutex_lock(&m);
-        while (count == 0) pthread_cond_wait(&not_empty, &m);
-        int v = buf[out]; out = (out + 1) % N; count--;
-        pthread_cond_signal(&not_full);
-        pthread_mutex_unlock(&m);
-        (void)v;
-    }
     return NULL;
+}
+
+int main(void) {
+    pthread_t p[4], c[4];
+    for (int i = 0; i < 4; i++) pthread_create(&p[i], NULL, producer, NULL);
+    for (int i = 0; i < 4; i++) pthread_create(&c[i], NULL, consumer, NULL);
+    for (int i = 0; i < 4; i++) pthread_join(p[i], NULL);
+    for (int i = 0; i < 4; i++) pthread_join(c[i], NULL);
+    printf("count = %d (expected 0)\n", count);
+    return 0;
 }
 ```
 
@@ -1113,6 +1408,7 @@ static void *consumer(void *arg) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
@@ -1123,12 +1419,20 @@ static void *consumer(void *arg) {
 static sem_t slots;
 
 static void *worker(void *arg) {
-    long id = (long)arg;
-    sem_wait(&slots);
-    printf("worker %ld inside\n", id);
-    usleep(100000);
-    sem_post(&slots);
+    // TODO: sem_wait(&slots); print "worker <id> inside"; usleep(100000); sem_post(&slots);
+    (void)arg;
     return NULL;
+}
+
+// * Semaphore as a lock
+static void demo_lock(void) {
+    // TODO: sem_init(&lock, 0, 1); sem_wait(&lock); print "lock held"; sem_post(&lock);
+}
+
+// * Why semaphores are harmful
+static void demo_non_owner(void) {
+    // TODO: sem_init(&b, 0, 1); sem_wait(&b); sem_post(&b) from a "different thread";
+    //       sem_getvalue and print the value.
 }
 
 int main(void) {
@@ -1137,9 +1441,8 @@ int main(void) {
     for (long i = 0; i < 10; i++) pthread_create(&t[i], NULL, worker, (void *)i);
     for (int i = 0; i < 10; i++) pthread_join(t[i], NULL);
 
-    // * Semaphore as a lock
-    // * Why semaphores are harmful
-    // A binary semaphore has no owner: any thread can sem_post it.
+    demo_lock();
+    demo_non_owner();
     return 0;
 }
 ```
@@ -1165,6 +1468,7 @@ int main(void) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <stdio.h>
 
@@ -1176,36 +1480,29 @@ static int writer = 0;
 
 // * Readers and writers
 static void *reader(void *arg) {
+    // TODO: lock m; while (writer) pthread_cond_wait(&ok_to_read, &m);
+    //   readers++; unlock m; print "read (readers=<n>)";
+    //   lock m; readers--; if (readers == 0) pthread_cond_signal(&ok_to_write); unlock m.
     (void)arg;
-    pthread_mutex_lock(&m);
-    while (writer) pthread_cond_wait(&ok_to_read, &m);
-    readers++;
-    pthread_mutex_unlock(&m);
-
-    printf("read (readers=%d)\n", readers);
-
-    pthread_mutex_lock(&m);
-    readers--;
-    if (readers == 0) pthread_cond_signal(&ok_to_write);
-    pthread_mutex_unlock(&m);
     return NULL;
 }
 
 static void *writer_fn(void *arg) {
+    // TODO: lock m; while (writer || readers > 0) pthread_cond_wait(&ok_to_write, &m);
+    //   writer = 1; unlock m; print "write";
+    //   lock m; writer = 0; pthread_cond_broadcast(&ok_to_read);
+    //   pthread_cond_signal(&ok_to_write); unlock m.
     (void)arg;
-    pthread_mutex_lock(&m);
-    while (writer || readers > 0) pthread_cond_wait(&ok_to_write, &m);
-    writer = 1;
-    pthread_mutex_unlock(&m);
-
-    printf("write\n");
-
-    pthread_mutex_lock(&m);
-    writer = 0;
-    pthread_cond_broadcast(&ok_to_read);
-    pthread_cond_signal(&ok_to_write);
-    pthread_mutex_unlock(&m);
     return NULL;
+}
+
+int main(void) {
+    pthread_t r[5], w[2];
+    for (int i = 0; i < 5; i++) pthread_create(&r[i], NULL, reader, NULL);
+    for (int i = 0; i < 2; i++) pthread_create(&w[i], NULL, writer_fn, NULL);
+    for (int i = 0; i < 5; i++) pthread_join(r[i], NULL);
+    for (int i = 0; i < 2; i++) pthread_join(w[i], NULL);
+    return 0;
 }
 ```
 
@@ -1230,7 +1527,9 @@ static void *writer_fn(void *arg) {
 
 ```cpp
 #include <condition_variable>
+#include <cstdio>
 #include <mutex>
+#include <thread>
 #include <vector>
 
 // * Monitor
@@ -1244,21 +1543,26 @@ public:
     explicit BoundedBuffer(std::size_t n) : cap(n) {}
 
     void push(int v) {
-        std::unique_lock lk(m);
-        not_full.wait(lk, [&] { return buf.size() < cap; });
-        buf.push_back(v);
-        not_empty.notify_one();
+        // TODO: unique_lock lk(m); not_full.wait(lk, [&]{ return buf.size() < cap; });
+        //       buf.push_back(v); not_empty.notify_one();
+        (void)v;
     }
 
     int pop() {
-        std::unique_lock lk(m);
-        not_empty.wait(lk, [&] { return !buf.empty(); });
-        int v = buf.front();
-        buf.erase(buf.begin());
-        not_full.notify_one();
-        return v;
+        // TODO: unique_lock lk(m); not_empty.wait(lk, [&]{ return !buf.empty(); });
+        //       take the front element, erase it, not_full.notify_one(), return it.
+        return 0;
     }
 };
+
+int main() {
+    BoundedBuffer b(4);
+    std::thread p([&] { for (int i = 0; i < 10; i++) b.push(i); });
+    std::thread c([&] { for (int i = 0; i < 10; i++) std::printf("pop %d\n", b.pop()); });
+    p.join();
+    c.join();
+    return 0;
+}
 ```
 
 **Check.** The caller cannot forget to lock. The `wait(lock, predicate)` form is the C++ spelling of the `while` loop.
@@ -1283,8 +1587,10 @@ public:
 **Starter.**
 
 ```cpp
+#include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <mutex>
 #include <thread>
 
@@ -1294,36 +1600,49 @@ std::mutex A, B;
 // * Coffman's four conditions
 // mutual exclusion, hold-and-wait, no preemption, circular wait
 void deadlock_demo() {
-    std::thread t1([] {
-        std::lock_guard g1(A);
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        std::lock_guard g2(B);          // waits for B
-    });
-    std::thread t2([] {
-        std::lock_guard g1(B);
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        std::lock_guard g2(A);          // waits for A
-    });
-    t1.join(); t2.join();
+    // TODO: thread 1 locks A, sleeps 10 ms, locks B.
+    //       thread 2 locks B, sleeps 10 ms, locks A.
+    //       Join both.
 }
 
 // * Prevention
 // * Lock ordering and hierarchy
 // Both threads take A before B: no cycle, no deadlock.
 void fixed_demo() {
-    std::thread t1([] {
-        std::lock_guard g1(A);
-        std::lock_guard g2(B);
-    });
-    std::thread t2([] {
-        std::lock_guard g1(A);
-        std::lock_guard g2(B);
-    });
-    t1.join(); t2.join();
+    // TODO: both threads lock A then B. Join both.
 }
 
 // * Starvation and livelock
 // Both threads keep yielding to each other and neither makes progress.
+void livelock_demo() {
+    // TODO: two threads that each set a "want" flag, and while the other's flag
+    //       is set, clear their own, yield, and set it again. Run for 200 ms,
+    //       then stop and print the progress counter.
+}
+
+int main(int argc, char **argv) {
+    const char *mode = argc > 1 ? argv[1] : "deadlock";
+
+    if (std::strcmp(mode, "deadlock") == 0) {
+        std::thread watchdog([] {
+            std::this_thread::sleep_for(std::chrono::seconds(2));
+            std::printf("watchdog: still running after 2 s - deadlock\n");
+            std::_Exit(0);
+        });
+        watchdog.detach();
+        deadlock_demo();
+        std::printf("deadlock_demo returned (unexpected)\n");
+    } else if (std::strcmp(mode, "fixed") == 0) {
+        fixed_demo();
+        std::printf("fixed_demo finished\n");
+    } else if (std::strcmp(mode, "livelock") == 0) {
+        livelock_demo();
+    } else {
+        std::printf("usage: %s deadlock|fixed|livelock\n", argv[0]);
+        return 1;
+    }
+    return 0;
+}
 ```
 
 **Check.** `deadlock_demo` hangs (the watchdog fires). `fixed_demo` finishes. The livelock demo prints a counter that never advances.
@@ -1356,26 +1675,64 @@ bool safe(const std::vector<std::vector<int>> &alloc,
           const std::vector<std::vector<int>> &need,
           std::vector<int> work,
           std::vector<int> &seq) {
-    int n = alloc.size(), m = work.size();
-    std::vector<bool> done(n, false);
-    seq.clear();
-    for (int k = 0; k < n; k++) {
-        bool found = false;
-        for (int i = 0; i < n; i++) {
-            if (done[i]) continue;
-            bool ok = true;
-            for (int j = 0; j < m; j++)
-                if (need[i][j] > work[j]) { ok = false; break; }
-            if (!ok) continue;
-            for (int j = 0; j < m; j++) work[j] += alloc[i][j];
-            done[i] = true;
-            seq.push_back(i);
-            found = true;
-            break;
-        }
-        if (!found) return false;
+    // TODO: repeatedly find a process whose need <= work, add its allocation
+    //       to work, mark it done, and append it to seq.
+    //       Return true if every process finishes, false otherwise.
+    (void)alloc; (void)need; (void)work; (void)seq;
+    return false;
+}
+
+int main() {
+    std::vector<std::vector<int>> alloc = {
+        {0,1,0}, {2,0,0}, {3,0,2}, {2,1,1}, {0,0,2}
+    };
+    std::vector<std::vector<int>> max = {
+        {7,5,3}, {3,2,2}, {9,0,2}, {2,2,2}, {4,3,3}
+    };
+    std::vector<int> avail = {3,3,2};
+
+    int n = alloc.size(), m = avail.size();
+    std::vector<std::vector<int>> need(n, std::vector<int>(m));
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            need[i][j] = max[i][j] - alloc[i][j];
+
+    std::vector<int> seq;
+    if (safe(alloc, need, avail, seq)) {
+        std::printf("safe sequence:");
+        for (int p : seq) std::printf(" P%d", p);
+        std::printf("\n");
+    } else {
+        std::printf("unsafe state\n");
     }
-    return true;
+
+    // * Avoidance and Banker's algorithm
+    // P0 requests (0, 3, 0): pretend to grant it, then re-run the safety check.
+    int req_pid = 0;
+    std::vector<int> req = {0, 3, 0};
+    bool ok = true;
+    for (int j = 0; j < m; j++)
+        if (req[j] > need[req_pid][j] || req[j] > avail[j]) ok = false;
+
+    if (ok) {
+        for (int j = 0; j < m; j++) {
+            avail[j] -= req[j];
+            alloc[req_pid][j] += req[j];
+            need[req_pid][j] -= req[j];
+        }
+        std::vector<int> seq2;
+        if (safe(alloc, need, avail, seq2)) {
+            std::printf("request granted\n");
+        } else {
+            std::printf("request refused: unsafe state\n");
+            for (int j = 0; j < m; j++) {
+                avail[j] += req[j];
+                alloc[req_pid][j] -= req[j];
+                need[req_pid][j] += req[j];
+            }
+        }
+    }
+    return 0;
 }
 ```
 
@@ -1407,11 +1764,11 @@ bool safe(const std::vector<std::vector<int>> &alloc,
 // * False sharing
 // * Cache coherence
 // Two ints on the same 64-byte cache line: every write invalidates the other core's copy.
-int adjacent[2];
+volatile int adjacent[2];
 
 // * False sharing
 // fixed: each int on its own 64-byte cache line
-struct alignas(64) Padded { int v; };
+struct alignas(64) Padded { volatile int v; };
 Padded padded[2];
 
 // * Memory ordering and barriers
@@ -1426,8 +1783,24 @@ int main() {
         t1.join(); t2.join();
         return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     };
-    std::printf("adjacent: %.3f s\n", bench([](int i) -> int & { return adjacent[i]; }));
-    std::printf("padded:   %.3f s\n", bench([](int i) -> int & { return padded[i].v; }));
+    std::printf("adjacent: %.3f s\n", bench([](int i) -> volatile int & { return adjacent[i]; }));
+    std::printf("padded:   %.3f s\n", bench([](int i) -> volatile int & { return padded[i].v; }));
+
+    // * Memory ordering and barriers
+    // TODO: first change the two stores/loads below to std::memory_order_relaxed
+    //       and run on ARM (or reason about it): the consumer can see ready
+    //       before data. Then restore release/acquire and explain why that fixes it.
+    std::thread producer([] {
+        data = 42;
+        ready.store(true, std::memory_order_release);
+    });
+    std::thread consumer([] {
+        while (!ready.load(std::memory_order_acquire)) {}
+        std::printf("acquire: data = %d\n", data);
+    });
+    producer.join();
+    consumer.join();
+    return 0;
 }
 ```
 
@@ -1451,7 +1824,9 @@ int main() {
 **Starter.**
 
 ```cpp
+#include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <mutex>
 #include <thread>
@@ -1465,6 +1840,14 @@ struct Table {
     std::array<std::vector<int>, 64> data;
 };
 
+static double bench(Table &t, bool fine) {
+    // TODO: 8 threads, 1 000 000 inserts each.
+    //   fine: lock t.bucket[h] only. coarse: lock t.global for every insert.
+    //   Return the elapsed seconds.
+    (void)t; (void)fine;
+    return 0;
+}
+
 // * MCS lock
 struct MCSNode {
     std::atomic<MCSNode *> next{nullptr};
@@ -1475,22 +1858,41 @@ class MCSLock {
     std::atomic<MCSNode *> tail{nullptr};
 public:
     void lock(MCSNode *me) {
-        me->next = nullptr;
-        me->locked = true;
-        MCSNode *prev = tail.exchange(me);
-        if (prev) {
-            prev->next = me;
-            while (me->locked.load(std::memory_order_acquire)) {}
-        }
+        // TODO: me->next = nullptr; me->locked = true;
+        //       prev = tail.exchange(me);
+        //       if (prev) { prev->next = me; spin while me->locked; }
+        (void)me;
     }
     void unlock(MCSNode *me) {
-        if (!me->next) {
-            if (tail.compare_exchange_strong(me, nullptr)) return;
-            while (!me->next) {}
-        }
-        me->next.load()->locked.store(false, std::memory_order_release);
+        // TODO: if (!me->next) { if (tail.compare_exchange_strong(me, nullptr)) return;
+        //       spin until me->next is set; }
+        //       me->next->locked.store(false, std::memory_order_release);
+        (void)me;
     }
 };
+
+int main() {
+    Table t;
+    std::printf("coarse: %.3f s\n", bench(t, false));
+    std::printf("fine:   %.3f s\n", bench(t, true));
+
+    // * MCS lock
+    MCSLock lock;
+    long counter = 0;
+    std::vector<std::thread> ts;
+    for (int i = 0; i < 4; i++)
+        ts.emplace_back([&] {
+            MCSNode node;
+            for (int j = 0; j < 100000; j++) {
+                lock.lock(&node);
+                counter++;
+                lock.unlock(&node);
+            }
+        });
+    for (auto &th : ts) th.join();
+    std::printf("MCS counter = %ld\n", counter);
+    return 0;
+}
 ```
 
 **Check.** Fine-grained is faster than coarse under contention. MCS gives constant coherence traffic (each thread spins on its own node).
@@ -1531,8 +1933,24 @@ int read_sum() {
 
 void publish(Node *new_head) {
     Node *old = head.exchange(new_head, std::memory_order_acq_rel);
-    // grace period: wait until no reader can still see `old`, then free it
+    // TODO: grace period - wait until no reader can still see `old`, then free it.
+    // A simple version: sleep for a moment, then free the old list.
     (void)old;
+}
+
+int main() {
+    Node *list = nullptr;
+    for (int i = 5; i >= 1; i--) list = new Node{i, list};
+    head.store(list, std::memory_order_release);
+
+    std::printf("read_sum = %d\n", read_sum());
+
+    Node *new_list = nullptr;
+    for (int i = 50; i >= 10; i -= 10) new_list = new Node{i, new_list};
+    publish(new_list);
+
+    std::printf("read_sum after publish = %d\n", read_sum());
+    return 0;
 }
 ```
 
@@ -1556,6 +1974,7 @@ void publish(Node *new_head) {
 **Starter.**
 
 ```cpp
+#include <chrono>
 #include <cstdio>
 #include <mutex>
 #include <thread>
@@ -1566,19 +1985,17 @@ std::mutex m;
 // Low holds the lock, high waits for it, medium preempts low.
 // Inheritance: low runs at high's priority while it holds the lock.
 void demo() {
-    std::thread low([] {
-        std::lock_guard g(m);
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    });
-    std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    std::thread high([] {
-        std::lock_guard g(m);   // blocks behind low
-    });
-    std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    std::thread medium([] {
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
-    });
-    low.join(); high.join(); medium.join();
+    // TODO: low locks m and sleeps 100 ms.
+    //       After 10 ms, high tries to lock m (blocks behind low).
+    //       After another 10 ms, medium sleeps 200 ms.
+    //       Join all three.
+}
+
+int main() {
+    std::printf("--- priority inversion ---\n");
+    demo();
+    std::printf("done\n");
+    return 0;
 }
 ```
 
@@ -1601,6 +2018,7 @@ void demo() {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
@@ -1612,27 +2030,28 @@ static sem_t semP, semC;
 // Circular wait: producer takes P then C, consumer takes C then P.
 // Fix: both take P then C.
 static void *producer(void *arg) {
+    // TODO: 100 000 times: sem_wait(&semP); sem_wait(&semC);
+    //       /* critical section */ sem_post(&semC); sem_post(&semP);
     (void)arg;
-    for (;;) {
-        sem_wait(&semP);
-        sem_wait(&semC);
-        /* critical section */
-        sem_post(&semC);
-        sem_post(&semP);
-    }
     return NULL;
 }
 
 static void *consumer(void *arg) {
+    // TODO: same order as the producer (P then C) so there is no circular wait.
     (void)arg;
-    for (;;) {
-        sem_wait(&semP);       // was sem_wait(&semC)
-        sem_wait(&semC);       // was sem_wait(&semP)
-        /* critical section */
-        sem_post(&semC);
-        sem_post(&semP);
-    }
     return NULL;
+}
+
+int main(void) {
+    sem_init(&semP, 0, 1);
+    sem_init(&semC, 0, 1);
+    pthread_t p, c;
+    pthread_create(&p, NULL, producer, NULL);
+    pthread_create(&c, NULL, consumer, NULL);
+    pthread_join(p, NULL);
+    pthread_join(c, NULL);
+    printf("finished without deadlock\n");
+    return 0;
 }
 ```
 
@@ -1667,12 +2086,20 @@ static void *consumer(void *arg) {
 #include <vector>
 
 struct Process {
-    int pid, arrival, burst, priority;
-    int remaining;
+    int pid = 0, arrival = 0, burst = 0, priority = 0;
+    int remaining = 0;
     int first_run = -1, finish = -1;
+    int level = 0, deadline = 0, period = 0;
 };
 
-struct Metrics { double response, turnaround, wait; };
+static Process make(int pid, int arrival, int burst, int priority = 0) {
+    Process p;
+    p.pid = pid; p.arrival = arrival; p.burst = burst;
+    p.priority = priority; p.remaining = burst;
+    return p;
+}
+
+struct Metrics { double response = 0, turnaround = 0, wait = 0; };
 
 // * Scheduler and dispatcher
 // The scheduler picks; the dispatcher performs the switch.
@@ -1683,6 +2110,7 @@ public:
     virtual int pick(std::vector<Process> &ready, int now) = 0;
     virtual bool preemptive() const { return false; }
     virtual int quantum() const { return 0; }
+    virtual void on_run(Process &, int) {}
 };
 
 // * FIFO and FCFS
@@ -1690,11 +2118,10 @@ public:
 class FIFO : public Scheduler {
 public:
     const char *name() const override { return "FIFO"; }
-    int pick(std::vector<Process> &ready, int) override { return 0; }
+    int pick(std::vector<Process> &, int) override { return 0; }
 };
 
 // * SJF
-// * STCF
 class SJF : public Scheduler {
 public:
     const char *name() const override { return "SJF"; }
@@ -1703,6 +2130,17 @@ public:
         for (int i = 1; i < (int)ready.size(); i++)
             if (ready[i].burst < ready[best].burst) best = i;
         return best;
+    }
+};
+
+// * STCF
+class STCF : public Scheduler {
+public:
+    const char *name() const override { return "STCF"; }
+    bool preemptive() const override { return true; }
+    int pick(std::vector<Process> &ready, int) override {
+        // TODO: pick the process with the smallest `remaining`.
+        return 0;
     }
 };
 
@@ -1720,11 +2158,134 @@ public:
 };
 
 // * Priority queue
+class Priority : public Scheduler {
+public:
+    const char *name() const override { return "Priority"; }
+    int pick(std::vector<Process> &ready, int) override {
+        // TODO: pick the process with the smallest `priority` number.
+        return 0;
+    }
+};
+
 // * MLFQ
-// * Multiprocessor scheduling
-// * Cache affinity
+class MLFQ : public Scheduler {
+    int q;
+public:
+    explicit MLFQ(int quantum) : q(quantum) {}
+    const char *name() const override { return "MLFQ"; }
+    bool preemptive() const override { return true; }
+    int quantum() const override { return q; }
+    int pick(std::vector<Process> &ready, int) override {
+        // TODO: pick from the lowest `level` that has a ready process.
+        return 0;
+    }
+    void on_run(Process &p, int slice) override {
+        // TODO: demote p (p.level++) when it uses its whole quantum.
+        (void)p; (void)slice;
+    }
+};
+
 // * Real-time scheduling
+class EDF : public Scheduler {
+public:
+    const char *name() const override { return "EDF"; }
+    int pick(std::vector<Process> &ready, int) override {
+        // TODO: pick the process with the earliest `deadline`.
+        return 0;
+    }
+};
+
+class RM : public Scheduler {
+public:
+    const char *name() const override { return "RM"; }
+    int pick(std::vector<Process> &ready, int) override {
+        // TODO: pick the process with the shortest `period`.
+        return 0;
+    }
+};
+
 // * Metrics
+// The simulation loop is given: you only implement pick() and on_run().
+static Metrics simulate(std::vector<Process> procs, Scheduler &s) {
+    int n = (int)procs.size();
+    std::vector<int> ready;
+    int now = 0, done = 0, cur = -1, slice = 0;
+
+    while (done < n) {
+        for (int i = 0; i < n; i++)
+            if (procs[i].arrival == now && procs[i].remaining > 0 && i != cur)
+                ready.push_back(i);
+
+        if (cur < 0) {
+            if (ready.empty()) { now++; continue; }
+            std::vector<Process> view;
+            for (int idx : ready) view.push_back(procs[idx]);
+            int k = s.pick(view, now);
+            cur = ready[k];
+            ready.erase(ready.begin() + k);
+            slice = 0;
+        }
+
+        if (procs[cur].first_run < 0) procs[cur].first_run = now;
+        procs[cur].remaining--;
+        slice++;
+        now++;
+        s.on_run(procs[cur], slice);
+
+        if (procs[cur].remaining == 0) {
+            procs[cur].finish = now;
+            cur = -1;
+            done++;
+        } else if (s.preemptive() && (s.quantum() == 0 || slice >= s.quantum())) {
+            ready.push_back(cur);
+            cur = -1;
+        }
+    }
+
+    Metrics m;
+    for (const Process &p : procs) {
+        m.response   += p.first_run - p.arrival;
+        m.turnaround += p.finish - p.arrival;
+        m.wait       += (p.finish - p.arrival) - p.burst;
+    }
+    m.response /= n; m.turnaround /= n; m.wait /= n;
+    return m;
+}
+
+int main() {
+    // The 2023 exam workload: jobs 20, 1, 5, 2, all arriving at 0.
+    std::vector<Process> exam = {
+        make(1, 0, 20), make(2, 0, 1), make(3, 0, 5), make(4, 0, 2),
+    };
+
+    FIFO fifo;
+    SJF sjf;
+    STCF stcf;
+    RR rr2(2), rr5(5);
+    Priority prio;
+    MLFQ mlfq(2);
+    EDF edf;
+    RM rm;
+
+    Scheduler *all[] = { &fifo, &sjf, &stcf, &rr2, &rr5, &prio, &mlfq, &edf, &rm };
+    for (Scheduler *s : all) {
+        Metrics m = simulate(exam, *s);
+        std::printf("%-9s response %6.2f  turnaround %6.2f  wait %6.2f\n",
+                    s->name(), m.response, m.turnaround, m.wait);
+    }
+
+    // * The convoy effect
+    // One long job first makes every short job wait.
+    std::vector<Process> convoy = {
+        make(1, 0, 100), make(2, 0, 5), make(3, 0, 5), make(4, 0, 5),
+    };
+    Metrics f = simulate(convoy, fifo);
+    Metrics s = simulate(convoy, sjf);
+    std::printf("convoy: FIFO response %.2f, SJF response %.2f\n",
+                f.response, s.response);
+
+    return 0;
+}
 ```
 
 **Check.** For jobs 20, 1, 5, 2 with RR q = 2 you get response 2.50, turnaround 13.00, wait 6.00. With q = 5 you get 5.50, 14.50, 7.50. FIFO with 100, 5, 5, 5 gives response 78.75; SJF gives 7.5.
@@ -1750,16 +2311,17 @@ public:
 
 ```cpp
 #include <cstdint>
-#include <optional>
 #include <cstdio>
+#include <optional>
 
 // * MMU
 // * Base and bounds
 struct MMU {
     std::uint64_t base, bound;
     std::optional<std::uint64_t> translate(std::uint64_t vaddr) const {
-        if (vaddr >= bound) return std::nullopt;   // * Limitations of base and bounds
-        return base + vaddr;
+        // TODO: return base + vaddr if vaddr < bound, else std::nullopt.
+        (void)vaddr;
+        return std::nullopt;
     }
 };
 
@@ -1767,9 +2329,25 @@ int main() {
     // * Virtual and physical address
     MMU p1{ 1000, 500 };
     MMU p2{ 2000, 500 };
-    std::printf("p1[10] = %llu\n", (unsigned long long)*p1.translate(10));
+
+    auto a = p1.translate(10);
+    auto b = p2.translate(10);
+    if (a) std::printf("p1[10] = %llu\n", (unsigned long long)*a);
+    else   std::printf("p1[10] = fault\n");
+    if (b) std::printf("p2[10] = %llu\n", (unsigned long long)*b);
+    else   std::printf("p2[10] = fault\n");
+    std::printf("same virtual 10, different physical: %s\n",
+                (a && b && *a != *b) ? "yes" : "no");
+
     std::printf("p1[600] = %s\n", p1.translate(600) ? "ok" : "fault");
-    std::printf("p2[10] = %llu\n", (unsigned long long)*p2.translate(10));
+    std::printf("p2[600] = %s\n", p2.translate(600) ? "ok" : "fault");
+
+    // * Limitations of base and bounds
+    // 1. No sharing: two processes cannot map the same physical page.
+    // 2. The heap and stack cannot grow independently.
+    // 3. External fragmentation: the whole region must be contiguous.
+    // 4. No per-page protection bits: the whole region is read/write or nothing.
+    return 0;
 }
 ```
 
@@ -1794,6 +2372,7 @@ int main() {
 
 ```cpp
 #include <cstdint>
+#include <cstdio>
 #include <optional>
 #include <vector>
 
@@ -1815,6 +2394,34 @@ std::optional<std::uint64_t> translate(const std::vector<Segment> &table,
     if (access == 'w' && !s.write) return std::nullopt;
     if (access == 'x' && !s.exec)  return std::nullopt;
     return s.base + off;
+}
+
+int main() {
+    // segment 0: text (read + exec), segment 1: data (read + write)
+    std::vector<Segment> table = {
+        { .base = 0,    .length = 100, .read = true,  .write = false, .exec = true  },
+        { .base = 1000, .length = 200, .read = true,  .write = true,  .exec = false },
+    };
+
+    auto r = translate(table, 0, 10, 'r');
+    std::printf("text[10] read  = %s\n", r ? "ok" : "fault");
+
+    auto w = translate(table, 0, 10, 'w');
+    std::printf("text[10] write = %s\n", w ? "ok" : "fault");
+
+    auto x = translate(table, 0, 10, 'x');
+    std::printf("text[10] exec  = %s\n", x ? "ok" : "fault");
+
+    auto past = translate(table, 1, 200, 'r');
+    std::printf("data[200] read = %s\n", past ? "ok" : "fault");
+
+    auto bad = translate(table, 2, 0, 'r');
+    std::printf("seg 2 read     = %s\n", bad ? "ok" : "fault");
+
+    // * Segmented paging
+    // TODO: give each segment its own page table and translate
+    //       (seg, page, offset) -> frame * page_size + offset.
+    return 0;
 }
 ```
 
@@ -1840,6 +2447,7 @@ std::optional<std::uint64_t> translate(const std::vector<Segment> &table,
 
 ```cpp
 #include <cstdint>
+#include <cstdio>
 #include <optional>
 #include <vector>
 
@@ -1859,16 +2467,40 @@ std::optional<std::uint64_t> translate(std::vector<PTE> &pt,
                                        std::uint64_t vaddr,
                                        int offset_bits,
                                        char access) {
-    std::uint64_t vpn = vaddr >> offset_bits;
-    std::uint64_t off = vaddr & ((1ULL << offset_bits) - 1);
-    if (vpn >= pt.size()) return std::nullopt;
-    PTE &e = pt[vpn];
-    if (!e.present) return std::nullopt;          // page fault
-    if (access == 'w' && !e.write) return std::nullopt;
-    if (access == 'x' && !e.exec)  return std::nullopt;
-    e.referenced = true;
-    if (access == 'w') e.dirty = true;
-    return (e.pfn << offset_bits) | off;
+    // TODO: vpn = vaddr >> offset_bits; off = vaddr & ((1 << offset_bits) - 1).
+    //       Fault if vpn is out of range, !present, or the access right is missing.
+    //       Set referenced on every access and dirty on a write.
+    //       Return (pfn << offset_bits) | off.
+    (void)pt; (void)vaddr; (void)offset_bits; (void)access;
+    return std::nullopt;
+}
+
+int main() {
+    const int offset_bits = 12;          // 4096-byte pages
+    std::vector<PTE> pt(4);
+
+    pt[0] = { .pfn = 5, .present = true,  .read = true, .write = true,  .exec = false };
+    pt[1] = { .pfn = 9, .present = true,  .read = true, .write = false, .exec = true  };
+    pt[2] = { .pfn = 0, .present = false, .read = true, .write = false, .exec = false };
+
+    // virtual address 0x0000_0123 -> vpn 0, offset 0x123
+    auto a = translate(pt, 0x123, offset_bits, 'r');
+    if (a) std::printf("vaddr 0x123 -> phys 0x%llx\n", (unsigned long long)*a);
+    else   std::printf("vaddr 0x123 -> fault\n");
+
+    // write to page 0: allowed, sets dirty
+    translate(pt, 0x123, offset_bits, 'w');
+    std::printf("page 0 dirty = %s\n", pt[0].dirty ? "yes" : "no");
+
+    // write to page 1: read-only -> fault
+    auto w1 = translate(pt, 0x1123, offset_bits, 'w');
+    std::printf("write page 1 = %s\n", w1 ? "ok" : "fault");
+
+    // page 2 is not present -> page fault
+    auto p2 = translate(pt, 0x2123, offset_bits, 'r');
+    std::printf("read page 2  = %s\n", p2 ? "ok" : "fault");
+
+    return 0;
 }
 ```
 
@@ -1893,6 +2525,7 @@ std::optional<std::uint64_t> translate(std::vector<PTE> &pt,
 
 ```cpp
 #include <cstdint>
+#include <cstdio>
 #include <optional>
 #include <vector>
 
@@ -1903,16 +2536,60 @@ struct TwoLevel {
     int l1_bits, l2_bits, offset_bits;
 
     std::optional<std::uint64_t> translate(std::uint64_t vaddr) const {
-        std::uint64_t off = vaddr & ((1ULL << offset_bits) - 1);
-        std::uint64_t l2 = (vaddr >> offset_bits) & ((1ULL << l2_bits) - 1);
-        std::uint64_t l1i = (vaddr >> (offset_bits + l2_bits)) & ((1ULL << l1_bits) - 1);
-        if (l1i >= l1.size() || l2 >= l1[l1i].size()) return std::nullopt;
-        return (l1[l1i][l2] << offset_bits) | off;
+        // TODO: split vaddr into l1 index, l2 index and offset.
+        //       Fault if the l1 entry or the second-level table is missing.
+        //       Return (pfn << offset_bits) | off.
+        (void)vaddr;
+        return std::nullopt;
     }
 };
 
 // * Inverted page table
 struct InvertedEntry { int pid; std::uint64_t vpn; std::uint64_t pfn; };
+
+int main() {
+    // 36-bit virtual, 16 KB pages, two levels.
+    const int virt_bits = 36;
+    const int page_size = 16 * 1024;
+    int offset_bits = 0;
+    while ((1 << offset_bits) < page_size) offset_bits++;
+    int vpn_bits = virt_bits - offset_bits;
+    int l1_bits = vpn_bits / 2;
+    int l2_bits = vpn_bits - l1_bits;
+
+    std::printf("offset bits = %d, vpn bits = %d, %d + %d per level\n",
+                offset_bits, vpn_bits, l1_bits, l2_bits);
+    std::printf("entries per table = %d\n", 1 << l1_bits);
+
+    // Only allocate second-level tables for regions in use.
+    TwoLevel t;
+    t.l1_bits = l1_bits; t.l2_bits = l2_bits; t.offset_bits = offset_bits;
+    t.l1.resize(1 << l1_bits);
+    t.l1[0].assign(1 << l2_bits, 0);
+    t.l1[0][1] = 7;                       // vpn 1 -> frame 7
+
+    auto p = t.translate(0x4000);         // vpn 1, offset 0
+    if (p) std::printf("vaddr 0x4000 -> phys 0x%llx\n", (unsigned long long)*p);
+    else   std::printf("vaddr 0x4000 -> fault\n");
+
+    // * Page table size
+    // Single-level: 2^vpn_bits entries. Two-level: 2^l1_bits + 2^l2_bits.
+    std::printf("single-level entries = %llu\n",
+                (unsigned long long)(1ULL << vpn_bits));
+    std::printf("two-level entries    = %llu\n",
+                (unsigned long long)((1ULL << l1_bits) + (1ULL << l2_bits)));
+
+    // * Inverted page table
+    // One entry per physical frame; search by (pid, vpn).
+    std::vector<InvertedEntry> inverted = { { 1, 1, 7 } };
+    for (const auto &e : inverted)
+        if (e.pid == 1 && e.vpn == 1)
+            std::printf("inverted: pid %d vpn %llu -> frame %llu\n",
+                        e.pid, (unsigned long long)e.vpn,
+                        (unsigned long long)e.pfn);
+
+    return 0;
+}
 ```
 
 **Check.** For 20-bit virtual, 256-byte pages: 8 offset bits, 12 VPN bits, 4096 pages. For 36-bit virtual, 16 KB pages, two levels: 14 offset bits, 22 VPN bits, 11 bits per level, 2048 entries per table.
@@ -1937,6 +2614,7 @@ struct InvertedEntry { int pid; std::uint64_t vpn; std::uint64_t pfn; };
 
 ```cpp
 #include <cstdint>
+#include <cstdio>
 #include <optional>
 #include <vector>
 
@@ -1950,19 +2628,46 @@ public:
     explicit TLB(std::size_t n) : cap(n) {}
 
     std::optional<std::uint64_t> lookup(int asid, std::uint64_t vpn) const {
-        for (const auto &e : entries)
-            if (e.asid == asid && e.vpn == vpn) return e.pfn;
+        // TODO: return the pfn if an entry matches (asid, vpn), else std::nullopt.
+        (void)asid; (void)vpn;
         return std::nullopt;
     }
 
     void insert(int asid, std::uint64_t vpn, std::uint64_t pfn) {
-        if (entries.size() == cap) entries.erase(entries.begin());
-        entries.push_back({ asid, vpn, pfn });
+        // TODO: if the TLB is full, evict one entry; then append the new one.
+        (void)asid; (void)vpn; (void)pfn;
     }
 
     // * TLB flush on switch
-    void flush() { entries.clear(); }
+    void flush() {
+        // TODO: clear all entries.
+    }
 };
+
+int main() {
+    TLB tlb(4);
+    std::vector<std::uint64_t> refs = { 0, 1, 2, 0, 1, 0, 3, 0, 1, 2, 0, 1 };
+
+    int hits = 0, misses = 0;
+    for (std::uint64_t vpn : refs) {
+        if (tlb.lookup(1, vpn)) {
+            hits++;
+        } else {
+            misses++;
+            tlb.insert(1, vpn, vpn + 100);   // pretend the page table says vpn+100
+        }
+    }
+    std::printf("hits=%d misses=%d hit rate=%.2f\n",
+                hits, misses, (double)hits / (hits + misses));
+
+    // * TLB flush on switch
+    // A context switch to another address space must not reuse these entries.
+    tlb.flush();
+    std::printf("after flush, lookup(1, 0) = %s\n",
+                tlb.lookup(1, 0) ? "hit" : "miss");
+
+    return 0;
+}
 ```
 
 **Check.** Hit rate rises with locality. After `flush()` the next lookup misses.
@@ -1987,6 +2692,7 @@ public:
 
 ```cpp
 #include <cstdint>
+#include <cstdio>
 #include <vector>
 
 // * Page fault
@@ -2003,6 +2709,76 @@ struct PageTable {
     std::vector<std::uint64_t> pfn;
     std::vector<bool> present, write, cow;
 };
+
+struct VM {
+    int page_size;
+    std::vector<Frame> frames;
+    std::vector<std::uint8_t> backing;   // the "disk"
+    PageTable pt;
+
+    VM(int pages, int ps) : page_size(ps), backing(pages * ps, 0) {
+        pt.pfn.assign(pages, 0);
+        pt.present.assign(pages, false);
+        pt.write.assign(pages, true);
+        pt.cow.assign(pages, false);
+    }
+
+    // * Page fault
+    // * Demand paging
+    void fault(int vpn) {
+        // TODO: allocate a frame, copy the page from `backing` into it,
+        //       set pt.pfn[vpn] and pt.present[vpn] = true.
+        (void)vpn;
+    }
+
+    std::uint8_t read(int vpn, int off) {
+        // TODO: fault the page in if it is not present, then return the byte.
+        (void)vpn; (void)off;
+        return 0;
+    }
+
+    void write(int vpn, int off, std::uint8_t v) {
+        // TODO: fault the page in if it is not present.
+        //       If the page is COW, copy the frame, decrement the old refcount,
+        //       point the PTE at the copy, and clear cow/write.
+        //       Then store v.
+        (void)vpn; (void)off; (void)v;
+    }
+};
+
+int main() {
+    VM vm(4, 16);
+    vm.backing[0] = 42;
+
+    // * Page fault
+    // * Demand paging
+    std::printf("read page 0 before fault: present=%d\n", (int)vm.pt.present[0]);
+    std::uint8_t v = vm.read(0, 0);
+    std::printf("read page 0 after fault:  %u, present=%d\n", v, (int)vm.pt.present[0]);
+
+    // * Zero-on-reference
+    // A fresh page reads as zero without ever being written.
+    std::printf("fresh page 3 reads as %u\n", vm.read(3, 0));
+
+    // * Copy-on-write
+    // fork: share the frame, mark it COW, clear write on both tables.
+    VM child = vm;
+    child.frames = vm.frames;
+    child.pt = vm.pt;
+    for (int i = 0; i < 4; i++) {
+        if (child.pt.present[i]) {
+            child.pt.cow[i] = true;
+            child.pt.write[i] = false;
+            child.frames[child.pt.pfn[i]].cow = true;
+            child.frames[child.pt.pfn[i]].refcount++;
+        }
+    }
+    child.write(0, 0, 99);
+    std::printf("parent page 0 = %u, child page 0 = %u\n",
+                vm.read(0, 0), child.read(0, 0));
+
+    return 0;
+}
 ```
 
 **Check.** A read to an unmapped page faults and loads it. A write to a COW page copies it. A fresh page reads as zero.
@@ -2026,8 +2802,8 @@ struct PageTable {
 
 ```cpp
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
-#include <optional>
 #include <vector>
 
 // * Safe mode transfer
@@ -2036,10 +2812,32 @@ struct UserSpace { std::uint64_t base, size; };
 
 bool copy_from_user(void *dst, const UserSpace &u,
                     std::uint64_t user_ptr, std::size_t n) {
-    if (user_ptr < u.base) return false;
-    if (user_ptr + n > u.base + u.size) return false;
-    std::memcpy(dst, reinterpret_cast<const void *>(user_ptr), n);
-    return true;
+    // TODO: return false if [user_ptr, user_ptr+n) is not inside [u.base, u.base+u.size).
+    //       Check user_ptr >= u.base and n <= u.size - (user_ptr - u.base) so the
+    //       sum cannot overflow. Otherwise memcpy and return true.
+    (void)dst; (void)u; (void)user_ptr; (void)n;
+    return false;
+}
+
+int main() {
+    std::uint64_t buf[4] = { 1, 2, 3, 4 };
+    UserSpace user{ .base = reinterpret_cast<std::uint64_t>(buf), .size = sizeof buf };
+
+    char out[8] = {0};
+
+    bool ok = copy_from_user(out, user, user.base, 4);
+    std::printf("copy from user base: %s\n", ok ? "ok" : "rejected");
+
+    bool past = copy_from_user(out, user, user.base + user.size - 2, 8);
+    std::printf("copy past the end:   %s\n", past ? "ok" : "rejected");
+
+    bool kern = copy_from_user(out, user, 0x1000, 4);
+    std::printf("copy from kernel:    %s\n", kern ? "ok" : "rejected");
+
+    // * Software protection
+    // TOCTOU: validate and copy in one operation. If you check the pointer
+    // first and copy later, another thread can change the mapping in between.
+    return 0;
 }
 ```
 
@@ -2068,6 +2866,7 @@ bool copy_from_user(void *dst, const UserSpace &u,
 
 ```cpp
 #include <cstdint>
+#include <cstdio>
 #include <vector>
 
 // * Cache line
@@ -2076,6 +2875,7 @@ struct Line {
     std::uint64_t tag = 0;
     bool dirty = false;
     std::uint64_t last_used = 0;
+    std::uint64_t inserted = 0;
 };
 
 // * Direct-mapped cache
@@ -2089,30 +2889,60 @@ struct Line {
 // * Write-through and write-back
 struct Cache {
     int sets, ways, line_size;
+    int policy;   // 0 = LRU, 1 = FIFO
     std::vector<std::vector<Line>> data;
     std::uint64_t tick = 0;
 
+    Cache(int s, int w, int ls, int pol = 0)
+        : sets(s), ways(w), line_size(ls), policy(pol),
+          data(s, std::vector<Line>(w)) {}
+
     bool access(std::uint64_t addr, bool write) {
-        int off_bits = __builtin_ctz(line_size);
-        int idx_bits = __builtin_ctz(sets);
-        std::uint64_t tag = addr >> (off_bits + idx_bits);
-        int idx = (addr >> off_bits) & (sets - 1);
-        auto &set = data[idx];
-        for (auto &l : set) {
-            if (l.valid && l.tag == tag) {
-                l.last_used = ++tick;
-                if (write) l.dirty = true;
-                return true;                       // hit
-            }
-        }
-        // miss: evict LRU
-        int victim = 0;
-        for (int i = 1; i < ways; i++)
-            if (set[i].last_used < set[victim].last_used) victim = i;
-        set[victim] = { true, tag, write, ++tick };
+        // TODO: split addr into tag, index and offset.
+        //       Hit: update last_used, set dirty on a write, return true.
+        //       Miss: pick a victim (LRU or FIFO depending on `policy`),
+        //       replace it, return false.
+        (void)addr; (void)write;
         return false;
     }
 };
+
+static int misses(Cache &c, const std::vector<std::uint64_t> &refs) {
+    int m = 0;
+    for (std::uint64_t a : refs) if (!c.access(a, false)) m++;
+    return m;
+}
+
+int main() {
+    // 4 sets, 2 ways, 16-byte lines: 128 bytes total.
+    std::vector<std::uint64_t> refs = {
+        0x00, 0x10, 0x20, 0x30, 0x00, 0x10, 0x40, 0x50, 0x00, 0x10,
+    };
+
+    Cache lru(4, 2, 16, 0);
+    Cache fifo(4, 2, 16, 1);
+    std::printf("LRU  misses = %d\n", misses(lru, refs));
+    std::printf("FIFO misses = %d\n", misses(fifo, refs));
+
+    // * Belady's anomaly
+    // Fully associative (1 set), FIFO, 3 vs 4 frames.
+    std::vector<std::uint64_t> belady = {
+        0x00, 0x10, 0x20, 0x30, 0x00, 0x10, 0x40, 0x00, 0x10, 0x20, 0x30, 0x40,
+    };
+    Cache f3(1, 3, 16, 1);
+    Cache f4(1, 4, 16, 1);
+    std::printf("FIFO 3 frames = %d misses\n", misses(f3, belady));
+    std::printf("FIFO 4 frames = %d misses\n", misses(f4, belady));
+
+    // * Stack algorithms
+    // LRU is a stack algorithm: more frames never gives more misses.
+    Cache l3(1, 3, 16, 0);
+    Cache l4(1, 4, 16, 0);
+    std::printf("LRU  3 frames = %d misses\n", misses(l3, belady));
+    std::printf("LRU  4 frames = %d misses\n", misses(l4, belady));
+
+    return 0;
+}
 ```
 
 **Check.** Direct-mapped has more conflict misses than 8-way. FIFO with 4 frames can have more misses than with 3 (Belady). LRU never does.
@@ -2148,37 +2978,50 @@ struct Cache {
 // * Thrashing
 // * Swap
 int faults(const std::string &refs, int frames, const char *policy) {
-    std::vector<char> mem;
-    int f = 0;
-    for (std::size_t i = 0; i < refs.size(); i++) {
-        char r = refs[i];
-        if (std::find(mem.begin(), mem.end(), r) != mem.end()) continue;
-        f++;
-        if ((int)mem.size() < frames) { mem.push_back(r); continue; }
-        if (policy[0] == 'F') {
-            mem.erase(mem.begin());
-            mem.push_back(r);
-        } else if (policy[0] == 'L') {
-            // evict least recently used
-            int victim = 0;
-            for (int k = 1; k < (int)mem.size(); k++) {
-                auto a = refs.rfind(mem[k], i);
-                auto b = refs.rfind(mem[victim], i);
-                if (a < b) victim = k;
-            }
-            mem[victim] = r;
-        } else {
-            // MIN: evict the page used furthest in the future
-            int victim = 0, far = -1;
-            for (int k = 0; k < (int)mem.size(); k++) {
-                auto nxt = refs.find(mem[k], i + 1);
-                int d = (nxt == std::string::npos) ? 1000000 : (int)nxt;
-                if (d > far) { far = d; victim = k; }
-            }
-            mem[victim] = r;
-        }
+    // TODO: simulate the reference string with `frames` frames.
+    //   MIN: evict the page whose next use is furthest away.
+    //   FIFO: evict the oldest page.
+    //   LRU: evict the least recently used page.
+    //   Return the number of faults.
+    (void)refs; (void)frames; (void)policy;
+    return 0;
+}
+
+// * Working set
+// Pages referenced in the last W references.
+static int working_set(const std::string &refs, std::size_t i, int W) {
+    // TODO: count the distinct pages in refs[i-W+1 .. i].
+    (void)refs; (void)i; (void)W;
+    return 0;
+}
+
+int main() {
+    const std::string refs = "ABCADBEFACD";
+
+    std::printf("MIN = %d\n", faults(refs, 3, "MIN"));
+    std::printf("FIFO = %d\n", faults(refs, 3, "FIFO"));
+    std::printf("LRU = %d\n", faults(refs, 3, "LRU"));
+
+    // * Page fault rate
+    for (int frames : { 1, 2, 3, 4 }) {
+        int f = faults(refs, frames, "LRU");
+        std::printf("LRU %d frames: %d faults, rate %.2f\n",
+                    frames, f, (double)f / refs.size());
     }
-    return f;
+
+    // * Working set
+    std::printf("working set at end (W=4) = %d\n",
+                working_set(refs, refs.size() - 1, 4));
+
+    // * Thrashing
+    // If frames < working set, the fault rate approaches 1.
+    std::printf("thrashing: 1 frame gives rate %.2f\n",
+                (double)faults(refs, 1, "LRU") / refs.size());
+
+    // * Swap
+    // A page evicted from memory is written to swap and read back on the next
+    // fault. The fault rate above is the cost of that round-trip.
+    return 0;
 }
 ```
 
@@ -2202,6 +3045,7 @@ int faults(const std::string &refs, int frames, const char *policy) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <fcntl.h>
 #include <stdio.h>
 #include <sys/mman.h>
@@ -2217,12 +3061,14 @@ static double now(void) {
 
 int main(void) {
     int fd = open("big.bin", O_RDONLY);
+    if (fd < 0) { perror("open big.bin"); return 1; }
     struct stat st;
-    fstat(fd, &st);
+    if (fstat(fd, &st) < 0) { perror("fstat"); close(fd); return 1; }
 
     // * Memory-mapped files
     double t0 = now();
     unsigned char *p = mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    if (p == MAP_FAILED) { perror("mmap"); close(fd); return 1; }
     unsigned long sum = 0;
     for (off_t i = 0; i < st.st_size; i++) sum += p[i];
     double t1 = now();
@@ -2230,7 +3076,16 @@ int main(void) {
 
     // * Page cache and buffer cache
     // The second read hits the page cache and is much faster.
+    double t2 = now();
+    unsigned char buf[4096];
+    unsigned long sum2 = 0;
+    ssize_t n;
+    while ((n = read(fd, buf, sizeof buf)) > 0)
+        for (ssize_t i = 0; i < n; i++) sum2 += buf[i];
+    double t3 = now();
+
     printf("mmap: %.3f s (sum %lu)\n", t1 - t0, sum);
+    printf("read: %.3f s (sum %lu)\n", t3 - t2, sum2);
     close(fd);
     return 0;
 }
@@ -2284,7 +3139,28 @@ int sstf(std::vector<int> r, int head) {
     return total;
 }
 
-// SCAN and C-SCAN: sort, sweep, jump.
+int scan(std::vector<int> r, int head, int max_cyl) {
+    // TODO: sort, sweep up to max_cyl, then sweep down.
+    (void)r; (void)head; (void)max_cyl;
+    return 0;
+}
+
+int cscan(std::vector<int> r, int head, int max_cyl) {
+    // TODO: sort, sweep up to max_cyl, jump back to 0, sweep up again.
+    (void)r; (void)head; (void)max_cyl;
+    return 0;
+}
+
+int main() {
+    std::vector<int> req = { 98, 183, 37, 122, 14, 124, 65, 67 };
+    int head = 53, max_cyl = 199;
+
+    std::printf("FCFS  = %d\n", fcfs(req, head));
+    std::printf("SSTF  = %d\n", sstf(req, head));
+    std::printf("SCAN  = %d\n", scan(req, head, max_cyl));
+    std::printf("CSCAN = %d\n", cscan(req, head, max_cyl));
+    return 0;
+}
 ```
 
 **Check.** SSTF has lower total movement than FCFS but can starve a far request. SCAN bounds the wait.
@@ -2315,22 +3191,47 @@ int sstf(std::vector<int> r, int head) {
 // * RAID
 struct Raid5 {
     int n;
-    std::vector<std::vector<std::uint8_t>> disk;
+    std::vector<std::vector<std::uint8_t>> disk;   // disk[d][stripe]
     explicit Raid5(int disks) : n(disks), disk(disks) {}
 
     void write(int block, std::uint8_t value) {
-        int stripe = block / (n - 1);
-        int idx = block % (n - 1);
-        int parity_disk = stripe % n;
-        int data_disk = (parity_disk + 1 + idx) % n;
-        disk[data_disk].push_back(value);
-        // recompute parity for this stripe
-        std::uint8_t p = 0;
-        for (int d = 0; d < n; d++)
-            if (d != parity_disk) p ^= disk[d].back();
-        disk[parity_disk].push_back(p);
+        // TODO: stripe = block / (n - 1); idx = block % (n - 1);
+        //       parity_disk = stripe % n; data_disk = (parity_disk + 1 + idx) % n.
+        //       Resize each disk to stripe + 1, store value on data_disk,
+        //       then recompute the parity on parity_disk.
+        (void)block; (void)value;
+    }
+
+    // Reconstruct the missing disk from the parity.
+    std::uint8_t reconstruct(int stripe, int missing) const {
+        // TODO: XOR every disk except `missing` at this stripe.
+        (void)stripe; (void)missing;
+        return 0;
     }
 };
+
+int main() {
+    Raid5 r(3);
+    for (int i = 0; i < 6; i++) r.write(i, (std::uint8_t)(i + 1));
+
+    std::printf("RAID 5 with 3 disks, 6 blocks:\n");
+    for (int d = 0; d < 3; d++) {
+        std::printf("  disk %d:", d);
+        for (std::uint8_t v : r.disk[d]) std::printf(" %u", v);
+        std::printf("\n");
+    }
+
+    // Fail disk 0: reconstruct its blocks from the parity.
+    std::printf("reconstructed disk 0:");
+    for (int s = 0; s < 2; s++) std::printf(" %u", r.reconstruct(s, 0));
+    std::printf("\n");
+
+    // * RAID
+    // RAID 0: stripe blocks across N disks, no redundancy.
+    // RAID 1: mirror each block on two disks.
+    // RAID 5: stripe with parity; survives one failure, not two.
+    return 0;
+}
 ```
 
 **Check.** After failing one disk, every block is still readable. After failing two, one block is lost.
@@ -2364,28 +3265,36 @@ struct FAT {
     explicit FAT(int n) : table(n, -2) {}
 
     int alloc_chain(int n) {
-        int first = -1, prev = -1;
-        for (int i = 0; i < (int)table.size() && n > 0; i++) {
-            if (table[i] != -2) continue;
-            if (first < 0) first = i;
-            if (prev >= 0) table[prev] = i;
-            prev = i;
-            n--;
-        }
-        if (prev >= 0) table[prev] = -1;
-        return first;
+        // TODO: find n free entries (-2), link them into a chain, mark the last
+        //       one -1, and return the first block. Return -1 if not enough space.
+        (void)n;
+        return -1;
     }
 
     std::vector<int> read_chain(int start) const {
-        std::vector<int> out;
-        for (int b = start; b >= 0; b = table[b]) out.push_back(b);
-        return out;
+        // TODO: follow table[b] from `start` until -1 and return the blocks in order.
+        (void)start;
+        return {};
     }
 };
 
 int main() {
+    FAT fat(16);
+
+    int f1 = fat.alloc_chain(3);
+    int f2 = fat.alloc_chain(2);
+
+    std::printf("file 1 chain:");
+    for (int b : fat.read_chain(f1)) std::printf(" %d", b);
+    std::printf("\nfile 2 chain:");
+    for (int b : fat.read_chain(f2)) std::printf(" %d", b);
+    std::printf("\n");
+
+    // * FAT volume size
+    // 32-bit entries, 4 reserved bits, 4096-byte blocks.
     std::printf("max FAT volume: %llu bytes\n",
         (unsigned long long)((1ULL << 28) * 4096ULL));   // 1 TB
+    return 0;
 }
 ```
 
@@ -2439,7 +3348,54 @@ struct FFS {
         }
         return -1;
     }
+
+    int file(int blocks) {
+        // TODO: allocate `blocks` blocks, create an inode, return its number.
+        (void)blocks;
+        return -1;
+    }
+
+    int dir() {
+        // TODO: create a directory inode (no data blocks).
+        return -1;
+    }
+
+    void remove(int inode) {
+        // TODO: free the inode and every block owned by it.
+        (void)inode;
+    }
 };
+
+int main() {
+    FFS fs;
+    fs.groups.resize(2);
+    for (auto &g : fs.groups) {
+        g.inodes.assign(8, -1);
+        g.blocks.assign(16, -1);
+    }
+
+    int a = fs.file(3);
+    int b = fs.file(2);
+    int d = fs.dir();
+    std::printf("created inodes: %d %d %d\n", a, b, d);
+
+    // * Computing an FFS layout
+    // Print the block map of each group: '.' free, or the owner inode.
+    for (int gi = 0; gi < (int)fs.groups.size(); gi++) {
+        std::printf("group %d blocks:", gi);
+        for (int owner : fs.groups[gi].blocks)
+            std::printf(" %s", owner < 0 ? "." : std::to_string(owner).c_str());
+        std::printf("\n");
+    }
+
+    fs.remove(a);
+    std::printf("after remove %d, group 0 blocks:", a);
+    for (int owner : fs.groups[0].blocks)
+        std::printf(" %s", owner < 0 ? "." : std::to_string(owner).c_str());
+    std::printf("\n");
+
+    return 0;
+}
 ```
 
 **Check.** The layout matches the exam figure. First fit picks the first free run.
@@ -2476,11 +3432,35 @@ struct MFTEntry {
 };
 
 void store(MFTEntry &e, const std::vector<std::uint8_t> &data) {
-    if (data.size() <= 64) {
-        e.resident = data;                    // resident: inside the MFT entry
-    } else {
-        e.runs.push_back({ 0, (int)data.size() });   // non-resident: runlist
-    }
+    // TODO: if data.size() <= 64, store it in e.resident.
+    //       Otherwise append a (start, length) run to e.runs.
+    (void)e; (void)data;
+}
+
+int main() {
+    MFTEntry small{ .name = "small.txt" };
+    MFTEntry large{ .name = "large.bin" };
+
+    store(small, std::vector<std::uint8_t>(10, 'a'));
+    store(large, std::vector<std::uint8_t>(1024, 'b'));
+
+    auto size_of = [](const MFTEntry &e) -> std::size_t {
+        if (!e.resident.empty()) return e.resident.size();
+        std::size_t total = 0;
+        for (auto [start, len] : e.runs) { (void)start; total += len; }
+        return total;
+    };
+    std::printf("%s: %s (%zu bytes)\n", small.name.c_str(),
+                small.resident.empty() ? "non-resident" : "resident",
+                size_of(small));
+    std::printf("%s: %s (%zu bytes)\n", large.name.c_str(),
+                large.resident.empty() ? "non-resident" : "resident",
+                size_of(large));
+
+    // * Resident and non-resident data
+    // A resident file lives inside the MFT entry itself.
+    // A non-resident file is described by a runlist of (start, length) extents.
+    return 0;
 }
 ```
 
@@ -2522,8 +3502,8 @@ struct Journal {
 
     // * fsck and crash consistency
     void replay() {
-        if (!committed) { ops.clear(); return; }   // roll back
-        for (auto &o : ops) o.done = true;         // roll forward
+        // TODO: if !committed, clear ops (roll back).
+        //       Otherwise mark every op done (roll forward).
     }
 };
 
@@ -2531,8 +3511,37 @@ struct Journal {
 // New blocks are written, then the root pointer is switched atomically.
 struct COWFS {
     int root = 0;
-    void write_new(int new_root) { root = new_root; }
+    void write_new(int new_root) {
+        // TODO: switch the root pointer.
+        (void)new_root;
+    }
 };
+
+int main() {
+    // Crash before commit: the incomplete op is discarded.
+    Journal j1;
+    j1.begin("write block 5");
+    j1.replay();
+    std::printf("crash before commit: ops=%zu committed=%d\n",
+                j1.ops.size(), (int)j1.committed);
+
+    // Crash after commit: the op is replayed.
+    Journal j2;
+    j2.begin("write block 5");
+    j2.commit();
+    j2.replay();
+    std::printf("crash after commit:  ops=%zu done=%d\n",
+                j2.ops.size(), (int)j2.ops[0].done);
+
+    // * Copy-on-write file system
+    COWFS fs;
+    int old_root = fs.root;
+    fs.write_new(1);
+    std::printf("COW root: %d -> %d (old tree intact until the switch)\n",
+                old_root, fs.root);
+
+    return 0;
+}
 ```
 
 **Check.** A crash before `commit()` leaves the old state. A crash after `commit()` replays the op. COW leaves the old tree intact until the root switch.
@@ -2557,6 +3566,7 @@ struct COWFS {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <dirent.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -2568,13 +3578,14 @@ int main(void) {
     // * File system operations in C
     // * Persistence
     int fd = open("a.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) { perror("open"); return 1; }
     write(fd, "hello\n", 6);
     fsync(fd);                       // force to disk
     close(fd);
 
     // * Metadata and inode
     struct stat st;
-    stat("a.txt", &st);
+    if (stat("a.txt", &st) < 0) { perror("stat"); return 1; }
     printf("ino=%llu nlink=%llu size=%lld\n",
            (unsigned long long)st.st_ino,
            (unsigned long long)st.st_nlink,
@@ -2584,15 +3595,28 @@ int main(void) {
     link("a.txt", "b.txt");
     symlink("a.txt", "c.txt");
 
+    struct stat lst;
+    lstat("c.txt", &lst);
+    printf("c.txt is symlink: %s\n", S_ISLNK(lst.st_mode) ? "yes" : "no");
+
+    stat("a.txt", &st);
+    printf("after link: nlink=%llu\n", (unsigned long long)st.st_nlink);
+
     // * Directory
     DIR *d = opendir(".");
-    struct dirent *e;
-    while ((e = readdir(d))) printf("%s\n", e->d_name);
-    closedir(d);
+    if (d) {
+        struct dirent *e;
+        while ((e = readdir(d))) printf("%s\n", e->d_name);
+        closedir(d);
+    }
 
     // * The file system abstraction
     // * VFS and the page cache
     unlink("a.txt");
+    stat("b.txt", &st);
+    printf("after unlink a.txt: b.txt nlink=%llu\n",
+           (unsigned long long)st.st_nlink);
+
     return 0;
 }
 ```
@@ -2634,7 +3658,10 @@ int main(void) {
     // * Buffer overflow on the stack
     // * Buffer overflow on the heap
     // * Countermeasures
-    // fgets(buf, sizeof buf, stdin);   // the fix
+    // TODO: replace the scanf above with fgets(buf, sizeof buf, stdin) and
+    //       re-run with 40 A's. Then recompile with -fstack-protector-all and
+    //       observe "*** stack smashing detected ***".
+    // TODO: write a comment on NX, ASLR and RELRO.
     return 0;
 }
 ```
@@ -2659,6 +3686,7 @@ int main(void) {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <fcntl.h>
 #include <stdio.h>
 #include <sys/stat.h>
@@ -2679,7 +3707,9 @@ int main(int argc, char **argv) {
 
     // * Confused deputy
     // * Least privilege
-    // Fix: open with O_NOFOLLOW, then fstat the descriptor.
+    // TODO: replace the access()+open() pair with open(argv[1], O_WRONLY | O_NOFOLLOW)
+    //       followed by fstat(fd, &st) on the descriptor, and check the result there.
+    // TODO: comment on why the program should drop privileges after the check.
     return 0;
 }
 ```
@@ -2727,6 +3757,11 @@ int main() {
     std::printf("user1: %llu\n", (unsigned long long)hash_password("hunter2", salt1));
     std::printf("user2: %llu\n", (unsigned long long)hash_password("hunter2", salt2));
     // Same password, different hashes: the salt defeats the rainbow table.
+
+    // TODO: build a small "rainbow table" of common passwords hashed WITHOUT salt,
+    //       and show that both users would match the same entry.
+    // TODO: comment on why a slow KDF (bcrypt, scrypt, Argon2) is needed.
+    return 0;
 }
 ```
 
@@ -2774,6 +3809,24 @@ std::uint64_t fnv1a(const std::string &s) {
     return h;
 }
 
+// TODO: XOR cipher: c[i] = p[i] ^ k[i % klen]; decrypt is the same operation.
+std::string xor_cipher(const std::string &p, const std::string &k) {
+    (void)p; (void)k;
+    return {};
+}
+
+// TODO: MAC = hash(key || message).
+std::uint64_t mac(const std::string &key, const std::string &msg) {
+    (void)key; (void)msg;
+    return 0;
+}
+
+// TODO: signature = hash(message)^d mod n.
+std::uint64_t sign(const std::string &msg, std::uint64_t d, std::uint64_t n) {
+    (void)msg; (void)d; (void)n;
+    return 0;
+}
+
 int main() {
     // toy RSA
     std::uint64_t p = 61, q = 53, n = p * q, phi = (p - 1) * (q - 1);
@@ -2790,6 +3843,9 @@ int main() {
     std::printf("shared: %llu == %llu\n",
         (unsigned long long)modpow(B, a, P),
         (unsigned long long)modpow(A, b, P));
+
+    // TODO: call xor_cipher, mac and sign and print the results.
+    return 0;
 }
 ```
 
@@ -2813,6 +3869,7 @@ int main() {
 **Starter.**
 
 ```c
+#define _GNU_SOURCE
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -2832,6 +3889,9 @@ int main(void) {
         }
         if (pid == 0) _exit(0);
     }
+
+    // TODO: sandbox - chroot("/tmp/jail") (needs root), setrlimit(RLIMIT_CPU, ...),
+    //       setrlimit(RLIMIT_AS, ...). Print the error when a limit is hit.
     return 0;
 }
 ```

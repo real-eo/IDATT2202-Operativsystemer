@@ -1,0 +1,5 @@
+The concept of false sharing in multi-core systems is when two cores with separate caches both have their own local reference to a piece of data in memory. 
+
+This occurs when utilizing multithreading on a multi-core system, where each thread gets executed in a separate core and caches the data in each cores own cache.
+
+The imact it has on performance a performance degredation. This is because we need to enforce a strong memory ordering, such that an update to the variable in a core's cache also immedietly updates the actual reference in main memory.

@@ -1,0 +1,12 @@
+1. Zero-on-reference and why it is useful
+Zero-on-reference is a technique where memory pages are not physically allocated or zeroed until they are first 
+accessed by the process. When a page fault occurs on first access, the OS allocates a page and fills it with zeros.
+Why useful: It avoids pre-zeroing large memory regions that may never be used, saving time and memory during 
+allocation.
+
+
+2. Copy-on-write in the context of a process fork and why it is useful
+Copy-on-write (COW) is an optimisation where, after a fork, the parent and child processes share the same physical 
+pages marked as read-only. If either process writes to a page, the OS creates a private copy for that process.
+Why useful: It reduces the overhead of duplicating all memory pages during fork, improving performance and 
+conserving memory.

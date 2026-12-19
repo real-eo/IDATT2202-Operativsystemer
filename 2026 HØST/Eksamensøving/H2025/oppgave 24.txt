@@ -1,0 +1,84 @@
+PAGE SIZE:              256 Byte 
+VIRTUAL ADDRESS SPACE:  20 bit
+PAGE LEVELING:          1
+
+Here is a part of the current page table:
++---+----------------+---+
+|VPN| PFN            | PB|
++---+----------------+---+
+|          ...           |
+|15 | 0110 0000 0110 | 1 |
+|14 | 0001 0110 0000 | 1 |
+|13 | 0111 0111 0111 | 1 |
+|12 | 0101 1011 1011 | 1 |
+|11 | 0100 0000 1110 | 1 |
+|10 | 0000 0000 0000 | 0 |
+|9  | 0001 0010 1010 | 1 |
+|8  | 0110 0001 1111 | 1 |
+|7  | 0110 0000 1011 | 1 |
+|6  | 0100 0000 0001 | 1 |
+|5  | 0010 1110 1000 | 1 |
+|4  | 0000 0000 0000 | 0 |
+|          ...           |
++---+----------------+---+
+
+A)
+The page table has:
+    
+    2^(20 bits)/(256 Bytes) = 4096 PTEs
+
+
+B)
+Page offset is the offset within the address (the shared bits between VPN and PFN):
+    [VPN] [Page offset]
+    [PFN] [Page offset]
+
+Since the PFN is 12 bits out of 20 bits in the table above, it therefore implies that the page offset is the remaining 8 bits.
+
+This can also be calculated using the following:
+
+    256 Bytes = log2(256) bits = 8 bits                             (size of a page in bits, as the offset is a size within the page)
+
+
+C)
+The size of the virtual address space is:
+
+    20 bits = 2^(20) addresses = 1048576 Bytes = 1024 KiB = 1 MiB   (as one address can be indexed by one Byte)
+
+
+D)
+
+[     VPN    ][ offset ]
+0000 0000 1110 1010 1011            --> 1. Convert VPN into decimal so we can use the table: 0*2^0 + 0*2^1 + 0*2^2 + 0*2^3 + 0 (the rest are 0)  = 14.
+------------------------                2. Look up a decimal value of 14 in our table to find PFN: VPN=14  =>  PFN=0001 0110 0000
+0110 0000 0110 1010 1011 
+0001 0110 0000 1010 1011            <-- 3. Combine PFN [0001 0110 0000] and offset [1010 1011] to find the translated address: 0001 0110 0000 1010 1011. 
+0111 0111 0111 1010 1011 
+0101 1011 1011 1010 1011 
+0100 0000 1110 1010 1011
+0000 0000 0000 0000 0000 
+0001 0010 1010 1010 1011 
+0110 0001 1111 1010 1011 
+0110 0000 1011 1010 1011 
+0100 0000 0001 1010 1011 
+0010 1110 1000 1010 1011
+
+
+E)
+The page table is located in:
+
+    RAM                                                             (Internal memory inside kernal space)
+
+
+F)
+PAGE SIZE:              16 KB 
+VIRTUAL ADDRESS SPACE:  36 bit
+PAGE LEVELING:          2
+
+Formula for calculating PTEs with multilevel paging:
+
+    2^(bits_{virtual address space}) / (Bytes_{page size}^n_{levels} / Bytes_{PTE size}^(n_{levels} - 1))
+
+NOTE: Standard PTE size is 8 Bytes.
+
+=> 2048 PTEs per leveling

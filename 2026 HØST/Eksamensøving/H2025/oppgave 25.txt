@@ -1,0 +1,53 @@
+SEQUENCE:           A B C A D B E F A C D
+MAX TLB ENTRIES:    3
+
+
+A)
+MIN policy: Always evicts the TLB entry that won't be used for the longest time in the future 
+    1. fault:   A       [A, _, _]
+    2. fault:   B       [A, B, _]
+    3. fault:   C       [A, B, C]
+                A       [A, B, C]
+    4. fault:   D       [A, B, D]  (evict: C)
+                B       [A, B, D] 
+    5. fault:   E       [A, E, D]  (evict: B)
+    6. fault:   F       [A, F, D]  (evict: E)
+                A       [A, F, D] 
+    7. fault:   C       [A, C, D]  (evict: F)
+                D       [A, C, D]
+
+=> 7 total page faults.
+    
+
+B)
+FIFO policy: Always evict the oldest TLB entry
+    1. fault:   A       [A, _, _]
+    2. fault:   B       [A, B, _]
+    3. fault:   C       [A, B, C]
+                A       [A, B, C]
+    4. fault:   D       [D, B, C]  (evict: A)
+                B       [D, B, C]
+    5. fault:   E       [D, E, C]  (evict: B)
+    6. fault:   F       [D, E, F]  (evict: C)
+    7. fault:   A       [A, E, F]  (evict: D)
+    8. fault:   C       [A, C, F]  (evict: E)
+    9. fault:   D       [A, C, D]  (evict: F)
+
+=> 9 total page faults.
+
+
+C)
+LRU policy: Always evict the least recently referenced TLB entry
+    1. fault:   A       [A, _, _]
+    2. fault:   B       [A, B, _]
+    3. fault:   C       [A, B, C]
+                A       [A, B, C]
+    4. fault:   D       [A, D, C]  (evict: B)
+    5. fault:   B       [A, D, B]  (evict: C)
+    6. fault:   E       [E, D, B]  (evict: A)
+    7. fault:   F       [E, F, B]  (evict: D)
+    8. fault:   A       [E, F, A]  (evict: B)
+    9. fault:   C       [C, F, A]  (evict: E)
+   10. fault:   D       [C, D, A]  (evict: F)
+
+=> 10 total page faults.
